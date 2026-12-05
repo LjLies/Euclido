@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-12-05T10:55:59.486Z",
+  "version": "329732d3035d81bbbe448289f53560f503584889",
+  "sha256sums": {
+    "valetudo-armv7": "bfbe4594b1986deec09f47cdf612fe2040ad228cedb406ab40c4b4826bc09213",
+    "valetudo-armv7-lowmem": "6b82a3f81e6d82736f5c60da312e5d7ac6b42f249c23c24c6131cc6a7432d3d3",
+    "valetudo-aarch64": "0fd6ae9531af13586b558c16c81861b8e87dfcae1d47f1865919a9cb0be255e0",
+    "valetudo-armv7.upx": "9aa2655ce0aabf2d6ce3f23a0e904a323fcac80acd8b09dc07228243eef9d5af",
+    "valetudo-armv7-lowmem.upx": "74a2318434013da1a18154322a595bf976d4b9bbfccb5f94b50783f816b86610",
+    "valetudo-aarch64.upx": "f0f1174481ca1cc04c351e320967eb883b2a5360c4a1be0f6303b491b83b5583"
+  },
+  "changelog": "## Euclido nightly (2026-12-05T10:55:59.299Z)\n\n### Fixes\n\n- Merge pull request #35 from LuccoJ/claude/remove-startup-jokes [`43998ed`](https://github.com/LjLies/Euclido/commit/43998edaf90da1b73f0d67d4a6a8d004b436d4b7)\n- **ui**: Remove the rotating joke hints from the loading screen [`fd57af8`](https://github.com/LjLies/Euclido/commit/fd57af864f6bc084799f4c10f268b6ee2dccc7ee)\n- Merge pull request #34 from LuccoJ/claude/room-settings-readback [`ce4d88b`](https://github.com/LjLies/Euclido/commit/ce4d88b71f549a71f4f598ebedcce0c318e07428)\n"
+}
