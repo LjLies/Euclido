@@ -25,7 +25,12 @@ class MideaBasicControlCapabilityV2 extends BasicControlCapability {
 
         if (
             StatusStateAttribute &&
-            StatusStateAttribute.value === stateAttrs.StatusStateAttribute.VALUE.PAUSED
+            (
+                StatusStateAttribute.value === stateAttrs.StatusStateAttribute.VALUE.PAUSED ||
+                // The job can still be resumed, e.g. docked in the middle of a job after a failed dock action, or
+                // asleep after a few minutes of pause (shown as "Idle - Resumable"). Starting would end the job instead.
+                StatusStateAttribute.flag === stateAttrs.StatusStateAttribute.FLAG.RESUMABLE
+            )
         ) {
             command = 6;
         }
