@@ -13,6 +13,36 @@ class MideaMapParser {
     constructor(options) {
         this.mapHacksProvider = options.mapHacksProvider;
 
+        /** @type {Buffer|undefined} the last full track, with the parts received since appended */
+        this.trackPayload = undefined;
+        this.lastIncrementalTrackIndex = 0;
+
+        /**
+         * Curtains and door sills as last reported by the robot, in robot map coordinates.
+         * Kept separately from the parsed entities so that they survive map resets; the robot sends them again on map load.
+         *
+         * @type {{curtains: Array<MideaAnnotationRecord>, doorSills: Array<MideaAnnotationRecord>}}
+         */
+        this.annotations = {curtains: [], doorSills: []};
+
+        /**
+         * Last raw value of map updates that are only logged for now, to log each one once when it changes
+         *
+         * @type {{[type: string]: string}}
+         */
+        this.lastLoggedUpdates = {};
+
+        /**
+         * Called with the name of each obstacle that the robot reports for the first time
+         *
+         * @type {((name: string) => void) | undefined}
+         */
+        this.onNewObstacle = undefined;
+        /** @type {Set<string>|undefined} ids of the obstacles reported so far, undefined until the first report */
+        this.knownObstacleIds = undefined;
+        /** @type {number|undefined} the robot's last known heading, for when the path doesn't show one */
+        this.lastRobotAngle = undefined;
+
         this.reset();
     }
 
@@ -85,6 +115,9 @@ class MideaMapParser {
             case "track":
                 await this.handleTrackUpdate(data);
                 break;
+            case "track_incremental":
+                await this.handleIncrementalTrackUpdate(data);
+                break;
             case "dockPosition":
                 await this.handleDockPositionUpdate(data);
                 break;
@@ -111,7 +144,20 @@ class MideaMapParser {
                 await this.handleUserDefinedCarpetUpdate(data);
                 break;
 
+            case "displayed_curtain":
+                this.logUpdateOnChange(type, data);
+                this.handleAnnotationUpdate("curtains", data, false);
+                break;
+            case "displayed_door_sill":
+                this.logUpdateOnChange(type, data);
+                this.handleAnnotationUpdate("doorSills", data, true);
+                break;
             case "threshold_area":
+            case "user_deleted_detected_curtain":
+            case "user_deleted_detected_door_sill":
+                // Ignored for now, but logged to learn their format
+                this.logUpdateOnChange(type, data);
+                break;
             case "points":
             case "bridge_data":
             case "backup_map":
@@ -119,10 +165,6 @@ class MideaMapParser {
             case "stain_area":
             case "partition":
             case "adjacent":
-            case "user_deleted_detected_curtain":
-            case "displayed_curtain":
-            case "user_deleted_detected_door_sill":
-            case "displayed_door_sill":
             case "detect_file_segment_info":
             case "imu_file_segment_info":
                 // Ignored for now
@@ -137,12 +179,135 @@ class MideaMapParser {
         }
     }
 
+    /**
+     * @private
+     * @param {string} type
+     * @param {any} data
+     */
+    logUpdateOnChange(type, data) {
+        const raw = Buffer.isBuffer(data) ? data.toString("hex") : (typeof data === "string" ? data : JSON.stringify(data));
+
+        if (this.lastLoggedUpdates[type] !== raw) {
+            this.lastLoggedUpdates[type] = raw;
+
+            Logger.debug(`Map update '${type}' (${typeof data}${Buffer.isBuffer(data) ? ", buffer" : ""}): ${raw?.slice(0, 2000)}`);
+        }
+    }
+
+    /**
+     * Format: "id state is_ai" (door sills: "id type state is_ai"), then the four corners as "x y" pairs,
+     * repeated for each item. An empty string means none.
+     *
+     * @param {"curtains"|"doorSills"} key
+     * @param {any} data
+     * @param {boolean} hasType
+     */
+    handleAnnotationUpdate(key, data, hasType) {
+        if (typeof data !== "string") {
+            Logger.warn(`Unexpected ${key} data`, data);
+
+            return;
+        }
+
+        const values = data.trim() === "" ? [] : data.trim().split(/\s+/).map(v => parseInt(v, 10));
+        const recordLength = (hasType ? 4 : 3) + 8;
+
+        if (values.length % recordLength !== 0 || values.some(v => isNaN(v))) {
+            Logger.warn(`Unexpected ${key} data format: '${data}'`);
+
+            return;
+        }
+
+        const records = [];
+        for (let i = 0; i < values.length; i += recordLength) {
+            const record = values.slice(i, i + recordLength);
+            const header = hasType ? record.slice(0, 4) : [record[0], 0, record[1], record[2]];
+            const coordinates = record.slice(recordLength - 8);
+
+            records.push({
+                id: header[0],
+                type: header[1],
+                state: header[2],
+                isAi: header[3] !== 0,
+                corners: [0, 2, 4, 6].map(j => {
+                    return {x: coordinates[j], y: coordinates[j + 1]};
+                })
+            });
+        }
+
+        this.annotations[key] = records;
+    }
+
+    /**
+     * Turns a reported rectangle back into the line it was drawn from. The robot keeps the corners in the order they were
+     * sent, and MideaMapAnnotationsCapability sends the two corners on one side of the line first, so the line runs
+     * between the middles of the sides c3-c0 and c1-c2. Their lengths can't be used for that, since a short line
+     * gives a rectangle that is wider than it is long.
+     *
+     * @private
+     * @param {MideaAnnotationRecord} record
+     * @param {string} type
+     * @returns {import("../../entities/map/entities/LineMapEntity")}
+     */
+    annotationRecordToEntity(record, type) {
+        const [c0, c1, c2, c3] = record.corners.map(c => {
+            return this.convertToValetudoCoordinates(c.x, c.y);
+        });
+        const middle = (a, b) => {
+            return {x: Math.round((a.x + b.x) / 2), y: Math.round((a.y + b.y) / 2)};
+        };
+
+        const pA = middle(c3, c0);
+        const pB = middle(c1, c2);
+
+        return new mapEntities.LineMapEntity({
+            points: [pA.x, pA.y, pB.x, pB.y],
+            type: type
+        });
+    }
+
+    /**
+     * The obstacles in the first report after startup are already known, so only later ones count as new
+     *
+     * @private
+     * @param {Array<import("../../entities/map/entities/PointMapEntity")>} obstacles
+     */
+    reportNewObstacles(obstacles) {
+        const firstReport = this.knownObstacleIds === undefined;
+        this.knownObstacleIds = this.knownObstacleIds ?? new Set();
+
+        for (const obstacle of obstacles) {
+            const id = obstacle.metaData.id;
+
+            if (!this.knownObstacleIds.has(id)) {
+                this.knownObstacleIds.add(id);
+
+                if (!firstReport && typeof this.onNewObstacle === "function") {
+                    // The label is "<name> (<confidence>)"
+                    this.onNewObstacle(obstacle.metaData.label.replace(/ \([^)]*\)$/, ""));
+                }
+            }
+        }
+    }
+
     getCurrentMap() {
-        let entities = [...this.entities];
+        // Only the user-defined ones. AI-detected ones would otherwise come back as user-defined after the next edit
+        let entities = [
+            ...this.entities,
+            ...this.annotations.curtains.filter(r => !r.isAi).map(r => {
+                return this.annotationRecordToEntity(r, mapEntities.LineMapEntity.TYPE.CURTAIN);
+            }),
+            ...this.annotations.doorSills.filter(r => !r.isAi).map(r => {
+                return this.annotationRecordToEntity(r, mapEntities.LineMapEntity.TYPE.THRESHOLD);
+            })
+        ];
 
         if (this.dockPositionValid) {
             const dockCoords = this.convertToValetudoCoordinates(this.dockPosition.x, this.dockPosition.y);
-            const dockAngle = (-this.dockPosition.angle + 360) % 360;
+            // The robot reports the yaw as a signed number of degrees, counterclockwise from the x axis, which points
+            // right. Valetudo's angle 0 points up and turns clockwise
+            const rawAngle = this.dockPosition.angle > 32767 ? this.dockPosition.angle - 65536 : this.dockPosition.angle;
+            const dockAngle = (((90 - rawAngle) % 360) + 360) % 360;
 
             entities.push(new mapEntities.PointMapEntity({
                 points: [
@@ -351,6 +516,60 @@ class MideaMapParser {
     async handleTrackUpdate(data) {
         const payload = await MideaMapParser.DECOMPRESS_PAYLOAD(data);
 
+        if (payload.length < 6) {
+            // Empty, or not even one record (at the start of a job the robot sends 4 bytes). Keep the path and robot
+            // position that are already known instead of wiping them
+            return;
+        }
+
+        this.trackPayload = payload.subarray(0, payload.length - payload.length % 6);
+        this.lastIncrementalTrackIndex = 0;
+        this.renderTrack(this.trackPayload);
+    }
+
+    /**
+     * During a map session, the robot sends the newest part of its path about every 2s, numbered from 1.
+     * A part has the same record format as the full track and continues where the previous one ended.
+     * Appending it to the last full track keeps the path and the robot position current between the full uploads.
+     *
+     * @param {{data: string, index: number}} update
+     * @return {Promise<void>}
+     */
+    async handleIncrementalTrackUpdate(update) {
+        if (this.trackPayload === undefined) {
+            return; // A part is only useful on top of a full track
+        }
+        if (update.index !== 1 && update.index <= this.lastIncrementalTrackIndex) {
+            return; // Already applied
+        }
+
+        const payload = await MideaMapParser.DECOMPRESS_PAYLOAD(update.data);
+        let records = [];
+        for (let offset = 0; offset + 6 <= payload.length; offset += 6) {
+            if (payload.readUInt16BE(offset + 4) !== MideaMapParser.PATH_TYPES.HEADER) {
+                records.push(payload.subarray(offset, offset + 6));
+            }
+        }
+
+        const last = this.trackPayload.subarray(this.trackPayload.length - 6);
+        if (records.length > 0 && records[0].equals(last)) {
+            records = records.slice(1);
+        }
+
+        this.lastIncrementalTrackIndex = update.index;
+        if (records.length === 0) {
+            return;
+        }
+
+        this.trackPayload = Buffer.concat([this.trackPayload, ...records]);
+        this.renderTrack(this.trackPayload);
+    }
+
+    /**
+     * @private
+     * @param {Buffer} payload the decompressed track, a whole number of records
+     */
+    renderTrack(payload) {
         this.entities = this.entities.filter(e => {
             return ![
                 mapEntities.PathMapEntity.TYPE.PATH,
@@ -360,9 +579,6 @@ class MideaMapParser {
             ].includes(e.type);
         });
 
-        if (payload.length === 0) {
-            return;
-        }
 
         // First 4 payload bytes were observed to be 00 00 00 00 and 00 02 00 00
         // TODO: figure out what that means
@@ -430,13 +646,30 @@ class MideaMapParser {
                     lastPathPoints[lastPathPoints.length - 1]
                 ];
 
-                let robotAngle = 0;
-                if (lastPathPoints.length >= 4) {
-                    robotAngle = (Math.round(Math.atan2(
-                        robotPositionCoordinates[1] - lastPathPoints[lastPathPoints.length - 3],
-                        robotPositionCoordinates[0] - lastPathPoints[lastPathPoints.length - 4]
-                    ) * 180 / Math.PI) + 90) % 360; //TODO: No idea why
+                // The heading is the direction of the last step the robot actually moved. The path often ends with the
+                // same point repeated while the robot stands still, and such a zero-length step has no direction,
+                // so look further back for a point that differs. The track is split into a new path whenever its type
+                // changes, so the last path can be a single point and the search has to continue into the earlier ones.
+                // Without any such point, keep the last known heading.
+                // Valetudo's angle 0 points up, while atan2's 0 points right, hence the 90 degrees
+                let robotAngle = this.lastRobotAngle ?? 0;
+                let found = false;
+                for (let e = entities.length - 1; e >= 0 && !found; e--) {
+                    const points = entities[e].points;
+                    const start = e === entities.length - 1 ? points.length - 4 : points.length - 2;
+
+                    for (let i = start; i >= 0; i -= 2) {
+                        const dx = robotPositionCoordinates[0] - points[i];
+                        const dy = robotPositionCoordinates[1] - points[i + 1];
+
+                        if (dx !== 0 || dy !== 0) {
+                            robotAngle = (Math.round(Math.atan2(dy, dx) * 180 / Math.PI) + 90 + 360) % 360;
+                            found = true;
+                            break;
+                        }
+                    }
                 }
+                this.lastRobotAngle = robotAngle;
 
                 entities.push(new mapEntities.PointMapEntity({
                     points: robotPositionCoordinates,
@@ -473,6 +706,7 @@ class MideaMapParser {
      * @return {Promise<void>}
      */
     async handleDockPositionUpdate(data) {
+        this.logUpdateOnChange("dockPosition", data);
         this.dockPosition = data;
 
         // Validation that might in a super rare case fail us, but let's see
@@ -676,6 +910,7 @@ class MideaMapParser {
             }
 
             this.entities.push(...newObstacleEntities);
+            this.reportNewObstacles(newObstacleEntities);
         } catch (e) {
             Logger.warn("Error while parsing semantic_data:", e);
         }
@@ -943,5 +1178,14 @@ const FLOOR_MATERIAL_MAPPING = Object.freeze({
     2: mapEntities.MapLayer.MATERIAL.WOOD,
     0: mapEntities.MapLayer.MATERIAL.GENERIC
 });
+
+/**
+ * @typedef {object} MideaAnnotationRecord
+ * @property {number} id
+ * @property {number} type door sills only: 0 passable, 1 not passable
+ * @property {number} state
+ * @property {boolean} isAi
+ * @property {Array<{x: number, y: number}>} corners in robot map coordinates, cyclic order
+ */
 
 module.exports = MideaMapParser;

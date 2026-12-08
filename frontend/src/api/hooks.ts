@@ -7,7 +7,8 @@ import {
     UseMutationOptions,
     useQuery,
     useQueryClient,
-    UseQueryResult
+    UseQueryResult,
+    useSuspenseQuery
 } from "@tanstack/react-query";
 import {
     BasicControlCommand,
@@ -35,6 +36,7 @@ import {
     fetchRobotInformation,
     fetchSegments,
     fetchSpeakerVolumeState,
+    fetchEmergencyLightState,
     fetchStateAttributes,
     fetchSystemHostInfo,
     fetchSystemRuntimeInfo,
@@ -72,6 +74,7 @@ import {
     sendRenameSegmentCommand,
     sendSpeakerTestCommand,
     sendSpeakerVolume,
+    sendEmergencyLightLevel,
     sendSplitSegmentCommand,
     sendStartMappingPass,
     sendTimerCreation,
@@ -141,6 +144,9 @@ import {
     fetchMopDockMopAutoDryingControlState,
     sendMopDockMopAutoDryingControlState,
     fetchMapSegmentMaterialControlProperties,
+    fetchMapSegmentCleaningSettings,
+    fetchMapSegmentCleaningSettingsProperties,
+    sendMapSegmentCleaningSettings,
     sendSetSegmentMaterialCommand,
     fetchFloorMaterialDirectionAwareNavigationControlState,
     sendFloorMaterialDirectionAwareNavigationControlState,
@@ -217,6 +223,7 @@ enum QueryKey {
     ValetudoVersion = "valetudo_version",
     CarpetMode = "carpet_mode",
     SpeakerVolume = "speaker_volume",
+    EmergencyLight = "emergency_light",
     VoicePackManagement = "voice_pack",
     SystemHostInfo = "system_host_info",
     SystemRuntimeInfo = "system_runtime_info",
@@ -270,6 +277,8 @@ enum QueryKey {
     MopExtensionFurnitureLegHandlingControl = "mop_extension_furniture_leg_handling_control",
     MopDockMopAutoDryingControl = "mop_dock_mop_auto_drying_control",
     MapSegmentMaterialControlProperties = "map_segment_material_control_properties",
+    MapSegmentCleaningSettings = "map_segment_cleaning_settings",
+    MapSegmentCleaningSettingsProperties = "map_segment_cleaning_settings_properties",
     FloorMaterialDirectionAwareNavigationControl = "floor_material_direction_aware_navigation_control",
     CleanRouteControl = "clean_route_control",
     CleanRouteControlProperties = "clean_route_control_properties",
@@ -353,8 +362,8 @@ const useSSECacheAppender = <T>(
     }, [key, queryClient, subscriber]);
 };
 
-export const useCapabilitiesQuery = () => {
-    return useQuery({
+export const useCapabilitiesSuspenseQuery = () => {
+    return useSuspenseQuery({
         queryKey: [QueryKey.Capabilities],
         queryFn: fetchCapabilities,
 
@@ -635,6 +644,37 @@ export const useRenameSegmentMutation = (
     });
 };
 
+export const useMapSegmentCleaningSettingsQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.MapSegmentCleaningSettings],
+        queryFn: fetchMapSegmentCleaningSettings
+    });
+};
+
+export const useMapSegmentCleaningSettingsPropertiesQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.MapSegmentCleaningSettingsProperties],
+        queryFn: fetchMapSegmentCleaningSettingsProperties,
+
+        staleTime: Infinity
+    });
+};
+
+export const useMapSegmentCleaningSettingsMutation = () => {
+    const {
+        refetch: refetchSettings,
+    } = useMapSegmentCleaningSettingsQuery();
+
+    return useMutation({
+        mutationFn: sendMapSegmentCleaningSettings,
+        onError: useOnCommandError(Capability.MapSegmentCleaningSettings),
+        onSuccess: async () => {
+            // Waited for, so that the page shows the saved values as soon as the save is done
+            await refetchSettings().catch(() => {/*intentional*/});
+        }
+    });
+};
+
 export const useMapSegmentMaterialControlPropertiesQuery = () => {
     return useQuery( {
         queryKey: [QueryKey.MapSegmentMaterialControlProperties],
@@ -736,6 +776,15 @@ export const useRobotInformationQuery = () => {
 
 export const useValetudoInformationQuery = () => {
     return useQuery( {
+        queryKey: [QueryKey.ValetudoInformation],
+        queryFn: fetchValetudoInformation,
+
+        staleTime: Infinity,
+    });
+};
+
+export const useValetudoInformationSuspenseQuery = () => {
+    return useSuspenseQuery({
         queryKey: [QueryKey.ValetudoInformation],
         queryFn: fetchValetudoInformation,
 
@@ -994,7 +1043,7 @@ export const useValetudoEventsInteraction = () => {
         mutationFn: (interaction: ValetudoEventInteractionContext) => {
             return sendValetudoEventInteraction(interaction).then(fetchValetudoEvents);
         },
-        onError: useOnSettingsChangeError("Valetudo Events")
+        onError: useOnSettingsChangeError("Euclido Events")
     });
 };
 
@@ -1081,6 +1130,25 @@ export const useSpeakerVolumeMutation = () => {
             return sendSpeakerVolume(volume).then(fetchSpeakerVolumeState);
         },
         onError: useOnCommandError(Capability.SpeakerVolumeControl)
+    });
+};
+
+export const useEmergencyLightStateQuery = () => {
+    return useQuery( {
+        queryKey: [QueryKey.EmergencyLight],
+        queryFn: fetchEmergencyLightState,
+
+        staleTime: Infinity
+    });
+};
+
+export const useEmergencyLightMutation = () => {
+    return useValetudoFetchingMutation({
+        queryKey: [QueryKey.EmergencyLight],
+        mutationFn: (level: number) => {
+            return sendEmergencyLightLevel(level).then(fetchEmergencyLightState);
+        },
+        onError: useOnCommandError(Capability.EmergencyLightControl)
     });
 };
 
@@ -1226,6 +1294,15 @@ export const useDoNotDisturbConfigurationMutation = () => {
 
 export const useWifiStatusQuery = () => {
     return useQuery( {
+        queryKey: [QueryKey.WifiStatus],
+        queryFn: fetchWifiStatus,
+        staleTime: Infinity,
+        refetchOnMount: "always"
+    });
+};
+
+export const useWifiStatusSuspenseQuery = () => {
+    return useSuspenseQuery({
         queryKey: [QueryKey.WifiStatus],
         queryFn: fetchWifiStatus,
 
@@ -1565,13 +1642,22 @@ export const useValetudoCustomizationsQuery = () => {
     });
 };
 
+/**
+ * How far the map is rotated clockwise when shown, in degrees
+ */
+export const useMapRotation = (): number => {
+    const {data} = useValetudoCustomizationsQuery();
+
+    return data?.mapRotation ?? 0;
+};
+
 export const useValetudoCustomizationsMutation = () => {
     return useValetudoFetchingMutation({
         queryKey: [QueryKey.ValetudoCustomizations],
-        mutationFn: (configuration: ValetudoCustomizations) => {
+        mutationFn: (configuration: Partial<ValetudoCustomizations>) => {
             return sendValetudoCustomizations(configuration).then(fetchValetudoCustomizations);
         },
-        onError: useOnSettingsChangeError("Valetudo Customizations")
+        onError: useOnSettingsChangeError("Euclido Customizations")
     });
 };
 

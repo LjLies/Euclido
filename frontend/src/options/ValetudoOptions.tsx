@@ -3,13 +3,15 @@ import {
     RestartAlt as ConfigRestoreIcon,
     SystemUpdateAlt as UpdaterIcon,
     Badge as FriendlyNameIcon,
-    Equalizer as StatisticsIcon,
+    Highlight as EmergencyLightIcon,
 } from "@mui/icons-material";
 import {ListMenu} from "../components/list_menu/ListMenu";
 import PaperContainer from "../components/PaperContainer";
 import {
     UpdaterConfiguration,
     Capability,
+    useEmergencyLightMutation,
+    useEmergencyLightStateQuery,
     useRestoreDefaultConfigurationMutation,
     useUpdaterConfigurationMutation,
     useUpdaterConfigurationQuery,
@@ -22,9 +24,6 @@ import {SelectListMenuItem, SelectListMenuItemOption} from "../components/list_m
 import {SpacerListMenuItem} from "../components/list_menu/SpacerListMenuItem";
 import { TextEditModalListMenuItem } from "../components/list_menu/TextEditModalListMenuItem";
 import { DuststreamingListMenuItem } from "../components/list_menu/DuststreamingListMenuItem";
-import { ActivationListMenuItem } from "./ValetudoActivation";
-import {isAprilFools} from "../utils";
-import {LinkListMenuItem} from "../components/list_menu/LinkListMenuItem";
 
 
 const ConfigRestoreButtonListMenuItem = (): React.ReactElement => {
@@ -36,12 +35,12 @@ const ConfigRestoreButtonListMenuItem = (): React.ReactElement => {
     return (
         <ButtonListMenuItem
             primaryLabel="Restore Default Configuration"
-            secondaryLabel="This will only affect Valetudo"
+            secondaryLabel="This will only affect Euclido"
             icon={<ConfigRestoreIcon/>}
             buttonLabel="Go"
             buttonColor={"error"}
             confirmationDialog={{
-                title: "Restore default Valetudo configuration?",
+                title: "Restore default Euclido configuration?",
                 body: "Are you sure that you want to restore the default configuration? This will not affect Wi-Fi settings, Map data etc."
             }}
             action={() => {
@@ -138,9 +137,42 @@ const UpdateProviderSelectListMenuItem = (): React.ReactElement => {
     );
 };
 
+const emergencyLightLevels: Array<SelectListMenuItemOption> = [0, 25, 50, 75, 100].map(level => {
+    return {
+        value: `${level}`,
+        label: level === 0 ? "Off" : `${level}%`
+    };
+});
+
+const EmergencyLightSelectListMenuItem = (): React.ReactElement => {
+    const {data, isPending, isError} = useEmergencyLightStateQuery();
+    const {mutate: setLevel, isPending: updating} = useEmergencyLightMutation();
+
+    const currentValue = emergencyLightLevels.find(option => {
+        return option.value === `${data?.level}`;
+    }) ?? {value: `${data?.level ?? ""}`, label: data ? `${data.level}%` : ""};
+
+    return (
+        <SelectListMenuItem
+            options={emergencyLightLevels}
+            currentValue={currentValue}
+            setValue={(e) => {
+                setLevel(parseInt(e.value));
+            }}
+            disabled={isPending || updating || isError}
+            loadingOptions={false}
+            loadError={isError}
+            primaryLabel="Emergency Light"
+            secondaryLabel="Turn on the robot's light when its dock loses power"
+            icon={<EmergencyLightIcon/>}
+        />
+    );
+};
+
 const ValetudoOptions = (): React.ReactElement => {
-    const [duststreamingCapabilitySupported] = useCapabilitiesSupported(
+    const [duststreamingCapabilitySupported, emergencyLightCapabilitySupported] = useCapabilitiesSupported(
         Capability.Duststreaming,
+        Capability.EmergencyLightControl,
     );
 
     const listItems = React.useMemo(() => {
@@ -149,14 +181,11 @@ const ValetudoOptions = (): React.ReactElement => {
             <SpacerListMenuItem key={"spacer0"}/>,
             <FriendlyNameEditModalListMenuItem key={"friendlyName"}/>,
             <UpdateProviderSelectListMenuItem key={"updateProviderSelect"}/>,
-            <LinkListMenuItem
-                key={"analytics"}
-                url="/options/valetudo/analytics"
-                primaryLabel="Analytics"
-                secondaryLabel="Learn how we use your data"
-                icon={<StatisticsIcon />}
-            />,
         ];
+
+        if (emergencyLightCapabilitySupported) {
+            items.push(<EmergencyLightSelectListMenuItem key={"emergencyLight"}/>);
+        }
 
         if (duststreamingCapabilitySupported) {
             items.push(
@@ -165,21 +194,14 @@ const ValetudoOptions = (): React.ReactElement => {
             );
         }
 
-        if (isAprilFools) {
-            items.unshift(
-                <ActivationListMenuItem key={"activation"}/>,
-                <SpacerListMenuItem key={"spacer2"}/>
-            );
-        }
-
         return items;
-    }, [duststreamingCapabilitySupported]);
+    }, [duststreamingCapabilitySupported, emergencyLightCapabilitySupported]);
 
     return (
         <PaperContainer>
             <ListMenu
-                primaryHeader={"Valetudo Options"}
-                secondaryHeader={"Tunables and actions provided by Valetudo"}
+                primaryHeader={"Euclido Options"}
+                secondaryHeader={"Tunables and actions provided by Euclido"}
                 listItems={listItems}
             />
         </PaperContainer>

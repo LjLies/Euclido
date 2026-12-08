@@ -1,5 +1,7 @@
 const forge = require("node-forge");
 const fs = require("fs");
+const path = require("path");
+const {execFile} = require("child_process");
 
 const BEightParser = require("../../msmart/BEightParser");
 const capabilities = require("./capabilities");
@@ -9,6 +11,7 @@ const entities = require("../../entities");
 const Logger = require("../../Logger");
 const MideaMapHacksProvider = require("./MideaMapHacksProvider");
 const MideaMapParser = require("./MideaMapParser");
+const MideaPersistentStore = require("./MideaPersistentStore");
 const MSmartDummycloud = require("../../msmart/MSmartDummycloud");
 const ValetudoRobot = require("../../core/ValetudoRobot");
 const stateAttrs = entities.state.attributes;
@@ -21,6 +24,10 @@ const {DUMMY_CLIENT_CERT, DUMMY_CLIENT_KEY} = require("./MideaConst");
 
 const CA_KEY_PATH = "/etc/ssl/valetudo/ca.key";
 const CA_CERT_PATH = "/etc/ssl/valetudo/ca.pem";
+const OBSTACLE_SOUND_DIRECTORIES = ["/userdata/sounds/objects", "/oem/sound/objects"];
+const OBSTACLE_SOUND_MIN_INTERVAL = 3000; // ms, between any two sounds
+const OBSTACLE_SOUND_SAME_NAME_INTERVAL = 15000; // ms, before the same obstacle is announced again
+const FILL_LIGHT_PATH = "/sys/devices/platform/pwm_fill_light_control/level"; // 0-255
 const BIND_IP = "127.0.13.37";
 
 /**
@@ -34,13 +41,22 @@ class MideaValetudoRobot extends ValetudoRobot {
      * @param {import("../../ValetudoEventStore")} options.valetudoEventStore
      * @param {object} [options.waterGrades]
      * @param {object} [options.fanSpeeds]
+     * @param {object} [options.operationModes]
      * @param {object} [options.statusMap]
      */
     constructor(options) {
         super(options);
         this.waterGrades = options.waterGrades ?? MideaValetudoRobot.WATER_GRADES;
         this.fanSpeeds = options.fanSpeeds ?? MideaValetudoRobot.FAN_SPEEDS;
+        this.operationModes = options.operationModes ?? MideaValetudoRobot.OPERATION_MODES;
         this.statusMap = options.statusMap ?? MideaValetudoRobot.STATUS_MAP;
+
+        /**
+         * The last raw operation mode reported by the robot. Used to only log changes instead of every poll
+         *
+         * @type {number | undefined}
+         */
+        this.lastRawOperationMode = undefined;
 
         if (this.config.get("embedded") === true) { // The only scenario in which this isn't embedded is when autogenerating the docs
             if (!fs.existsSync(CA_KEY_PATH) || !fs.existsSync(CA_CERT_PATH)) {
@@ -55,8 +71,21 @@ class MideaValetudoRobot extends ValetudoRobot {
 
         this.mapHacksProvider = new MideaMapHacksProvider({robot: this});
         this.mapParser = new MideaMapParser({mapHacksProvider: this.mapHacksProvider});
+        this.lastObstacleSoundTimestamp = 0;
+        // Brightness in percent for the camera's fill light when the dock seems to have lost power, 0 = off
+        this.emergencyLightStore = new MideaPersistentStore({config: this.config, key: "emergencyLight"});
+        /** @type {string|undefined} the fill light's level before the emergency light turned it on */
+        this.fillLightLevelBefore = undefined;
+        /** @type {Map<string, number>} */
+        this.lastObstacleSoundTimestampByName = new Map();
+        if (this.config.get("embedded") === true) {
+            this.mapParser.onNewObstacle = (name) => {
+                this.playObstacleSound(name);
+            };
+        }
         this.mapUpdateDebounceTimeout = null;
         this.activeMapUpdateCount = 0;
+        this.mapUpdateStats = MideaValetudoRobot.EMPTY_MAP_UPDATE_STATS();
 
         this.dummycloud = new MSmartDummycloud({
             dummyCloudTLSManager: this.dummyCloudTLSManager,
@@ -286,14 +315,21 @@ class MideaValetudoRobot extends ValetudoRobot {
                     },
                 }));
             } else {
-                Logger.warn(`Received unknown fan_level ${data.fan_level}`);
+                if (!this.isRobotManagedOperationMode(data.mopMode ?? this.lastRawOperationMode)) {
+                    Logger.warn(`Received unknown fan_level ${data.fan_level}`);
+                }
             }
         }
 
         if (data.mopMode !== undefined) { // Mop mode 0 = vacuum & mop. Needs explicit check for !== undefined
-            let matchingOperationMode = Object.keys(MideaValetudoRobot.OPERATION_MODES).find(key => {
-                return MideaValetudoRobot.OPERATION_MODES[key] === data.mopMode;
+            let matchingOperationMode = Object.keys(this.operationModes).find(key => {
+                return this.operationModes[key] === data.mopMode;
             });
+
+            if (data.mopMode !== this.lastRawOperationMode) {
+                Logger.debug(`Operation mode reported by the robot changed from ${this.lastRawOperationMode} to ${data.mopMode} (${matchingOperationMode ?? "unknown"})`);
+                this.lastRawOperationMode = data.mopMode;
+            }
 
             if (matchingOperationMode) {
                 this.state.upsertFirstMatchingAttribute(new stateAttrs.PresetSelectionStateAttribute({
@@ -303,8 +339,6 @@ class MideaValetudoRobot extends ValetudoRobot {
                         rawValue: data.mopMode
                     },
                 }));
-            } else {
-                Logger.warn(`Received unknown mopMode ${data.mopMode}`);
             }
         }
 
@@ -322,7 +356,9 @@ class MideaValetudoRobot extends ValetudoRobot {
                     },
                 }));
             } else {
-                Logger.warn(`Received unknown water_level ${data.water_level}`);
+                if (!this.isRobotManagedOperationMode(data.mopMode ?? this.lastRawOperationMode)) {
+                    Logger.warn(`Received unknown water_level ${data.water_level}`);
+                }
             }
         }
 
@@ -381,7 +417,9 @@ class MideaValetudoRobot extends ValetudoRobot {
                     error: statusError
                 });
 
+                const previousStatus = this.state.getFirstMatchingAttributeByConstructor(stateAttrs.StatusStateAttribute);
                 this.state.upsertFirstMatchingAttribute(newState);
+                this.updateEmergencyLight(previousStatus?.value, newState.value);
 
                 if (newState.isActiveState) {
                     this.pollMap();
@@ -403,6 +441,7 @@ class MideaValetudoRobot extends ValetudoRobot {
      * @param {number} [options.timeout] - milliseconds
      * @param {"device"|"ai"|"map"} [options.target] - defaults to "device"
      * @param {boolean} [options.fireAndForget]
+     * @param {string} [options.protocol] - added to the message envelope
      * @returns {Promise<import("../../msmart/MSmartPacket")>}
      */
     async sendCommand(command, options) {
@@ -417,12 +456,67 @@ class MideaValetudoRobot extends ValetudoRobot {
     }
 
     /**
+     * During a job the robot uploads the whole map every 1-2s, and parsing one can take seconds on the robot.
+     * Identical uploads are dropped, and the rest are parsed at most every MAP_UPLOAD_MIN_INTERVAL. An upload that
+     * arrives sooner is kept and parsed when the interval is over, unless a newer one replaces it, so the map
+     * never stays behind.
+     *
+     * @private
+     * @param {any} data
+     * @return {boolean} whether the upload is skipped now
+     */
+    shouldSkipMapUpload(data) {
+        const isSame = (a, b) => {
+            return Buffer.isBuffer(a) && Buffer.isBuffer(b) ? a.equals(b) : a === b;
+        };
+
+        if (this.lastMapUploadData !== undefined && isSame(data, this.lastMapUploadData)) {
+            this.mapUpdateStats.parts["map (identical, skipped)"] = (this.mapUpdateStats.parts["map (identical, skipped)"] ?? 0) + 1;
+            this.pendingMapUpload = undefined;
+
+            return true;
+        }
+
+        const wait = (this.lastMapUploadTime ?? 0) + MideaValetudoRobot.MAP_UPLOAD_MIN_INTERVAL - Date.now();
+        if (wait > 0) {
+            this.mapUpdateStats.parts["map (postponed)"] = (this.mapUpdateStats.parts["map (postponed)"] ?? 0) + 1;
+            this.pendingMapUpload = data;
+
+            if (!this.pendingMapUploadTimeout) {
+                this.pendingMapUploadTimeout = setTimeout(() => {
+                    this.pendingMapUploadTimeout = undefined;
+                    const pending = this.pendingMapUpload;
+                    this.pendingMapUpload = undefined;
+
+                    if (pending !== undefined) {
+                        this.handleMapUpdate("map", pending).catch(err => {
+                            Logger.warn("Error while handling a postponed map update", err);
+                        });
+                    }
+                }, wait);
+            }
+
+            return true;
+        }
+
+        this.lastMapUploadData = data;
+        this.lastMapUploadTime = Date.now();
+        this.pendingMapUpload = undefined;
+
+        return false;
+    }
+
+    /**
      *
      * @param {string} type - TODO: ENUM
      * @param {any} data
      * @return {Promise<void>}
      */
     async handleMapUpdate(type, data) {
+        if (type === "map" && this.shouldSkipMapUpload(data)) {
+            return;
+        }
+
         if (this.mapUpdateDebounceTimeout) {
             clearTimeout(this.mapUpdateDebounceTimeout);
             this.mapUpdateDebounceTimeout = null;
@@ -433,10 +527,17 @@ class MideaValetudoRobot extends ValetudoRobot {
         // might fire without everything being fully processed, leading to some elements of the map flickering in the UI
         this.activeMapUpdateCount++;
 
+        const parseStart = Date.now();
         try {
             await this.mapParser.update(type, data);
         } finally {
             this.activeMapUpdateCount--;
+
+            const parseTime = Date.now() - parseStart;
+            this.mapUpdateStats.parts[type] = (this.mapUpdateStats.parts[type] ?? 0) + 1;
+            this.mapUpdateStats.maxParseTime = Math.max(this.mapUpdateStats.maxParseTime, parseTime);
+            this.mapUpdateStats.totalParseTime += parseTime;
+            this.logMapUpdateStats();
         }
 
         if (this.mapUpdateDebounceTimeout) {
@@ -446,18 +547,151 @@ class MideaValetudoRobot extends ValetudoRobot {
         this.mapUpdateDebounceTimeout = setTimeout(() => {
             if (this.activeMapUpdateCount > 0) {
                 // Don't publish yet if there are still parts of the map being parsed
+                this.mapUpdateStats.skipped++;
+
                 return;
             }
 
             const newMap = this.mapParser.getCurrentMap();
             if (newMap.metaData.totalLayerArea > 0) {
                 this.state.map = newMap;
+                this.mapUpdateStats.published++;
 
                 this.emitMapUpdated();
             }
 
             this.mapUpdateDebounceTimeout = null;
         }, 200); // Wait another 200ms for any further map updates to arrive after the last one was processed
+    }
+
+    /**
+     * Plays a sound file named after a newly detected obstacle, if there is one, e.g.
+     * /userdata/sounds/objects/shoes.mp3 or /oem/sound/objects/Shoes.mp3 for "Shoes".
+     * Spaces in the name may also be underscores ("trash_can.mp3").
+     *
+     * @private
+     * @param {string} name
+     */
+    /**
+     * @returns {number} percent, 0 = off
+     */
+    getEmergencyLightLevel() {
+        return this.emergencyLightStore.get()?.level ?? 0;
+    }
+
+    /**
+     * @param {number} level percent, 0 = off
+     */
+    setEmergencyLightLevel(level) {
+        this.emergencyLightStore.set({level: level});
+    }
+
+    /**
+     * When the robot goes from docked straight to idle, it has left the dock without driving off it: either someone
+     * picked it up or the dock lost power. Then the camera's fill light is turned on, until the status changes again.
+     *
+     * @private
+     * @param {string|undefined} previousStatus
+     * @param {string} newStatus
+     */
+    updateEmergencyLight(previousStatus, newStatus) {
+        if (previousStatus === newStatus || this.config.get("embedded") !== true) {
+            return;
+        }
+
+        const leftDockStanding = previousStatus === stateAttrs.StatusStateAttribute.VALUE.DOCKED &&
+            newStatus === stateAttrs.StatusStateAttribute.VALUE.IDLE;
+
+        if (leftDockStanding) {
+            // To see whether the robot reports a power loss differently from being picked up
+            Logger.info(`Left the dock without driving off it (raw work status ${this.ephemeralState.work_status}). The dock may have lost power.`);
+        }
+
+        const level = this.getEmergencyLightLevel();
+        if (leftDockStanding && level > 0) {
+            try {
+                this.fillLightLevelBefore = fs.readFileSync(FILL_LIGHT_PATH).toString().trim();
+                fs.writeFileSync(FILL_LIGHT_PATH, `${Math.round(level / 100 * 255)}`);
+                Logger.info(`Emergency light on at ${level}%`);
+            } catch (e) {
+                Logger.warn("Could not turn on the emergency light", e);
+            }
+        } else if (this.fillLightLevelBefore !== undefined) {
+            try {
+                fs.writeFileSync(FILL_LIGHT_PATH, this.fillLightLevelBefore);
+                Logger.info("Emergency light off");
+            } catch (e) {
+                Logger.warn("Could not turn off the emergency light", e);
+            }
+            this.fillLightLevelBefore = undefined;
+        }
+    }
+
+    playObstacleSound(name) {
+        const now = Date.now();
+        if (
+            now - this.lastObstacleSoundTimestamp < OBSTACLE_SOUND_MIN_INTERVAL ||
+            now - (this.lastObstacleSoundTimestampByName.get(name) ?? 0) < OBSTACLE_SOUND_SAME_NAME_INTERVAL
+        ) {
+            return;
+        }
+
+        const fileNames = [...new Set([name, name.toLowerCase()].flatMap(n => {
+            return [n, n.replace(/ /g, "_")];
+        }))].map(n => {
+            return `${n}.mp3`;
+        });
+        const file = OBSTACLE_SOUND_DIRECTORIES.flatMap(directory => {
+            return fileNames.map(fileName => {
+                return path.join(directory, fileName);
+            });
+        }).find(candidate => {
+            return fs.existsSync(candidate);
+        });
+
+        if (!file) {
+            Logger.info(`No sound file for obstacle "${name}"`);
+
+            return;
+        }
+
+        this.lastObstacleSoundTimestamp = now;
+        this.lastObstacleSoundTimestampByName.set(name, now);
+        Logger.info(`Playing ${file} for a newly detected obstacle`);
+
+        execFile("mp3play.sh", [file], (err) => {
+            if (err) {
+                Logger.warn(`Could not play ${file}`, err);
+            }
+        });
+    }
+
+    /**
+     * Logs once a minute how many map updates arrived and how long parsing them took
+     *
+     * @private
+     */
+    logMapUpdateStats() {
+        const now = Date.now();
+        const stats = this.mapUpdateStats;
+
+        if (now - stats.since < 60_000) {
+            return;
+        }
+
+        const count = Object.values(stats.parts).reduce((sum, n) => {
+            return sum + n;
+        }, 0);
+
+        Logger.debug(
+            `Map updates in the last ${Math.round((now - stats.since) / 1000)}s: ${count} parts ` +
+            `(${Object.entries(stats.parts).map(([type, n]) => {
+                return `${type}: ${n}`;
+            }).join(", ")}), parsing took ${stats.totalParseTime}ms in total and ${stats.maxParseTime}ms at most. ` +
+            `Maps published: ${stats.published}, held back because parts were still being parsed: ${stats.skipped}`
+        );
+
+        this.mapUpdateStats = MideaValetudoRobot.EMPTY_MAP_UPDATE_STATS();
     }
 
     async executeMapPoll() {
@@ -1109,6 +1343,17 @@ class MideaValetudoRobot extends ValetudoRobot {
         return new ValetudoRobotError(parameters);
     }
 
+    /**
+     * In the personalized (6) operation mode, the robot uses its own per-room settings and reports
+     * fan and water values that don't map to any of the presets. That is expected and not worth a warning.
+     *
+     * @param {number|undefined} rawOperationMode
+     * @returns {boolean}
+     */
+    isRobotManagedOperationMode(rawOperationMode) {
+        return rawOperationMode === 6;
+    }
+
     getManufacturer() {
         return "Midea";
     }
@@ -1154,6 +1399,19 @@ class MideaValetudoRobot extends ValetudoRobot {
     }
 }
 
+MideaValetudoRobot.MAP_UPLOAD_MIN_INTERVAL = 6000; // ms, a multiple of the robot's 2s tick
+
+MideaValetudoRobot.EMPTY_MAP_UPDATE_STATS = () => {
+    return {
+        since: Date.now(),
+        parts: {},
+        totalParseTime: 0,
+        maxParseTime: 0,
+        published: 0,
+        skipped: 0
+    };
+};
+
 MideaValetudoRobot.FAN_SPEEDS = Object.freeze({
     //[stateAttrs.PresetSelectionStateAttribute.INTENSITY.OFF]: 0, Works on the J15PU, but not really useful here
     [stateAttrs.PresetSelectionStateAttribute.INTENSITY.MIN]: 4,
@@ -1172,6 +1430,19 @@ MideaValetudoRobot.OPERATION_MODES = Object.freeze({
     [stateAttrs.PresetSelectionStateAttribute.MODE.VACUUM]: 1,
     [stateAttrs.PresetSelectionStateAttribute.MODE.MOP]: 2,
     [stateAttrs.PresetSelectionStateAttribute.MODE.VACUUM_THEN_MOP]: 3,
+});
+
+/*
+    Newer robots additionally support a mode in which the robot uses its own per-room settings stored in
+    /oem/slam/room_cfgXX.settings (vacuum_mop_mode, fanSpeed, cleanCount, cleanSeq, ...)
+    6 = "Personalized" (called "Customize" in some places in the app)
+
+    There is also 5 = "Smart" (called "AI butler" in some places in the app), which asks the vendor cloud for
+    per-room parameters, so it isn't offered here
+ */
+MideaValetudoRobot.EXTENDED_OPERATION_MODES = Object.freeze({
+    ...MideaValetudoRobot.OPERATION_MODES,
+    [stateAttrs.PresetSelectionStateAttribute.MODE.PERSONALIZED]: 6,
 });
 
 MideaValetudoRobot.WATER_GRADES = Object.freeze({

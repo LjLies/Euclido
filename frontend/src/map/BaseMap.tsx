@@ -7,7 +7,7 @@ import StructureManager from "./StructureManager";
 import {Box, PaletteMode, styled} from "@mui/material";
 import SegmentLabelMapStructure from "./structures/map_structures/SegmentLabelMapStructure";
 import semaphore from "semaphore";
-import {convertNumberToRoman, isAprilFools} from "../utils";
+import {convertNumberToRoman} from "../utils";
 import {Canvas2DContextTrackingWrapper} from "./utils/Canvas2DContextTrackingWrapper";
 import {TapTouchHandlerEvent} from "./utils/touch_handling/events/TapTouchHandlerEvent";
 import {PanStartTouchHandlerEvent} from "./utils/touch_handling/events/PanStartTouchHandlerEvent";
@@ -19,11 +19,14 @@ import {PinchEndTouchHandlerEvent} from "./utils/touch_handling/events/PinchEndT
 import {PointCoordinates} from "./utils/types";
 import { create } from "zustand";
 import {clampMapScalingFactorFactor, considerHiDPI} from "./utils/helpers";
+import {isKeyForSomethingElse, moveStructure, screenDirectionToMapStep, sortByScreenPosition} from "./utils/mapKeyboard";
 
 export interface MapProps {
     rawMap: RawMapData;
     paletteMode: PaletteMode;
     trackSegmentSelectionOrder?: boolean;
+    // Clockwise, in steps of 90 degrees. Only changes how the map is shown, not its coordinates
+    rotation?: number;
 }
 
 export interface MapState {
@@ -60,6 +63,7 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
     protected ctxWrapper!: Canvas2DContextTrackingWrapper;
     protected readonly resizeListener: () => void;
     protected readonly visibilityStateChangeListener: () => void;
+    protected readonly keyDownListener: (evt: KeyboardEvent) => void;
 
     protected drawableComponents: Array<CanvasImageSource> = [];
     protected drawableComponentsMutex: semaphore.Semaphore = semaphore(1); //Required to sync up with the render webWorker
@@ -74,7 +78,6 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
     protected activeScrollEvent = false;
     protected pendingInternalDrawableStateUpdate = false;
     protected scrollTimeout: NodeJS.Timeout | undefined;
-    private aprilFoolsValetudoIsActivated: boolean;
 
 
     protected constructor(props : MapProps) {
@@ -96,7 +99,6 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
         } as Readonly<S & MapState>;
 
 
-        this.aprilFoolsValetudoIsActivated = !!localStorage.getItem("aprilfools-valetudo-activation");
 
         this.resizeListener = () => {
             // Save the current transformation and recreate it
@@ -125,6 +127,10 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
                 this.updateInternalDrawableState();
             }
         };
+
+        this.keyDownListener = (evt: KeyboardEvent) => {
+            this.onKeyDown(evt);
+        };
     }
 
     componentDidMount(): void {
@@ -137,7 +143,19 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
         this.registerCanvasInteractionHandlers();
         window.addEventListener("resize", this.resizeListener);
         document.addEventListener("visibilitychange", this.visibilityStateChangeListener);
+        document.addEventListener("keydown", this.keyDownListener);
 
+        this.fitMapToCanvas();
+
+        this.updateInternalDrawableState();
+
+        usePendingMapAction.setState({hasPendingMapAction: false});
+    }
+
+    /**
+     * Centers the map on the canvas, rotated by the rotation prop, and zooms so that all of it is visible
+     */
+    protected fitMapToCanvas(): void {
         const boundingBox = {
             minX: this.props.rawMap.size.x / this.props.rawMap.pixelSize,
             minY: this.props.rawMap.size.y / this.props.rawMap.pixelSize,
@@ -161,28 +179,32 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
         });
 
 
+        const rotation = ((this.props.rotation ?? 0) % 360 + 360) % 360;
+        const sideways = rotation === 90 || rotation === 270;
+        const mapWidth = boundingBox.maxX - boundingBox.minX;
+        const mapHeight = boundingBox.maxY - boundingBox.minY;
+
         const initialScalingFactor = Math.min(
-            this.canvas.width / ((boundingBox.maxX - boundingBox.minX)*1.1),
-            this.canvas.height / ((boundingBox.maxY - boundingBox.minY)*1.1)
+            this.canvas.width / ((sideways ? mapHeight : mapWidth)*1.1),
+            this.canvas.height / ((sideways ? mapWidth : mapHeight)*1.1)
         );
 
-        const initialxOffset = (this.canvas.width - (boundingBox.maxX - boundingBox.minX)*initialScalingFactor) / 2;
-        const initialyOffset = (this.canvas.height - (boundingBox.maxY - boundingBox.minY)*initialScalingFactor) / 2;
-        this.ctxWrapper.translate(initialxOffset, initialyOffset);
-
+        this.ctxWrapper.setTransform(1, 0, 0, 1, 0, 0);
+        this.ctxWrapper.translate(this.canvas.width / 2, this.canvas.height / 2);
+        this.ctxWrapper.rotate(rotation * Math.PI / 180);
 
         this.currentScaleFactor = initialScalingFactor;
 
         this.ctxWrapper.scale(initialScalingFactor, initialScalingFactor);
-        this.ctxWrapper.translate(-boundingBox.minX, -boundingBox.minY);
-
-
-        this.updateInternalDrawableState();
-
-        usePendingMapAction.setState({hasPendingMapAction: false});
+        this.ctxWrapper.translate(-(boundingBox.minX + mapWidth / 2), -(boundingBox.minY + mapHeight / 2));
     }
 
     componentDidUpdate(prevProps: Readonly<MapProps>, prevState: Readonly<MapState>): void {
+        if ((prevProps.rotation ?? 0) !== (this.props.rotation ?? 0)) {
+            this.fitMapToCanvas();
+            this.draw();
+        }
+
         if (prevProps.rawMap.metaData.nonce !== this.props.rawMap.metaData.nonce) {
             this.onMapUpdate();
 
@@ -211,6 +233,7 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
     componentWillUnmount(): void {
         window.removeEventListener("resize", this.resizeListener);
         document.removeEventListener("visibilitychange", this.visibilityStateChangeListener);
+        document.removeEventListener("keydown", this.keyDownListener);
 
         usePendingMapAction.setState({hasPendingMapAction: false});
     }
@@ -354,10 +377,6 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
                     );
                 });
 
-                if (isAprilFools && !this.aprilFoolsValetudoIsActivated) {
-                    this.drawValetudoGenuineAdvantage(ctx);
-                }
-
                 this.ctxWrapper.restore();
                 this.drawableComponentsMutex.leave();
             });
@@ -366,6 +385,145 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
 
     protected getCurrentViewportCenterCoordinatesInPixelSpace() : PointCoordinates {
         return this.ctxWrapper.mapPointToCurrentTransform(this.canvas.width/2, this.canvas.height/2);
+    }
+
+    /**
+     * The point at an offset from the given one, with the offset given as it should look on screen
+     * (x to the right, y down). New lines and ramps use it so they look the same whatever the map rotation
+     *
+     * @param {PointCoordinates} point - The starting point, in map space
+     * @param {number} dx - The offset to the right on screen, in map pixels
+     * @param {number} dy - The offset downwards on screen, in map pixels
+     */
+    protected offsetOnScreen(point: PointCoordinates, dx: number, dy: number) : PointCoordinates {
+        const angle = -(this.props.rotation ?? 0) * Math.PI / 180;
+
+        return {
+            x: point.x + Math.round(dx * Math.cos(angle) - dy * Math.sin(angle)),
+            y: point.y + Math.round(dx * Math.sin(angle) + dy * Math.cos(angle))
+        };
+    }
+
+    /**
+     * Keyboard shortcuts for the selected zone, wall, area etc.:
+     * - Delete (or Backspace, as Mac laptops have no Delete key) removes it, like its remove button
+     * - Escape deselects it
+     * - Tab and Shift+Tab select the next and previous one, from the top left of the screen
+     * - The arrow keys move it by one map pixel, ten with Shift
+     * - Ctrl+Z (Cmd+Z on Macs) undoes the latest change, in the editors that support it
+     *
+     * @param {KeyboardEvent} evt - The key event
+     */
+    protected onKeyDown(evt: KeyboardEvent) : void {
+        // Leave the keys alone while typing or in a dialog, e.g. when renaming a segment
+        if (evt.altKey || isKeyForSomethingElse(evt.target)) {
+            return;
+        }
+
+        if ((evt.ctrlKey || evt.metaKey) && !evt.shiftKey && evt.key.toLowerCase() === "z") {
+            if (this.undo()) {
+                evt.preventDefault();
+            }
+
+            return;
+        }
+
+        if (evt.ctrlKey || evt.metaKey) {
+            return;
+        }
+
+        const structures = this.structureManager.getClientStructures();
+        const selectedStructures = structures.filter(s => {
+            return s.active;
+        });
+
+        // Tab only steps through the map's items while one is selected, or nothing else on the page has focus,
+        // so that it can still be used to move between buttons
+        if (
+            evt.key === "Tab" &&
+            structures.length > 0 &&
+            (selectedStructures.length > 0 || document.activeElement === document.body)
+        ) {
+            const ordered = sortByScreenPosition(structures, this.ctxWrapper.getTransform());
+            const current = selectedStructures.length > 0 ? ordered.indexOf(selectedStructures[0]) : -1;
+            let next: number;
+
+            if (current === -1) {
+                next = evt.shiftKey ? ordered.length - 1 : 0;
+            } else {
+                next = (current + (evt.shiftKey ? -1 : 1) + ordered.length) % ordered.length;
+            }
+
+            evt.preventDefault();
+
+            structures.forEach(s => {
+                s.active = s === ordered[next];
+            });
+
+            this.updateState();
+            this.draw();
+
+            return;
+        }
+
+        if (selectedStructures.length === 0) {
+            return;
+        }
+
+        const arrowDirections: Record<string, [number, number]> = {
+            ArrowLeft: [-1, 0],
+            ArrowRight: [1, 0],
+            ArrowUp: [0, -1],
+            ArrowDown: [0, 1]
+        };
+
+        if (evt.key === "Delete" || evt.key === "Backspace") {
+            selectedStructures.forEach(s => {
+                this.structureManager.removeClientStructure(s);
+            });
+
+            this.onStructuresEdited();
+        } else if (evt.key === "Escape") {
+            selectedStructures.forEach(s => {
+                s.active = false;
+            });
+        } else if (arrowDirections[evt.key] !== undefined) {
+            // On screen, so that the arrows go the way they point whatever the map rotation
+            const [dx, dy] = arrowDirections[evt.key];
+            const step = screenDirectionToMapStep(this.ctxWrapper.getTransform(), dx, dy);
+            const distance = evt.shiftKey ? 10 : 1;
+
+            selectedStructures.forEach(s => {
+                moveStructure(s, step.x * distance, step.y * distance);
+            });
+
+            this.onStructuresEdited("move");
+        } else {
+            return;
+        }
+
+        evt.preventDefault();
+
+        this.updateState();
+        this.draw();
+    }
+
+    /**
+     * Called when a keyboard shortcut changed the zones, walls, areas etc. Editors that support undo use it
+     *
+     * @param {string} [kind] - What kind of change it was, for changes that should be undone together
+     */
+    protected onStructuresEdited(kind?: string) : void {
+        // This can be overridden
+    }
+
+    /**
+     * Undoes the latest change, in maps that support it
+     *
+     * @returns {boolean} Whether there was something to undo
+     */
+    protected undo() : boolean {
+        return false;
     }
 
     protected onTap(evt: TapTouchHandlerEvent) : boolean | void {
@@ -514,6 +672,7 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
         this.touchHandlingState.lastX = x;
         this.touchHandlingState.lastY = y;
         this.touchHandlingState.dragStart = this.ctxWrapper.mapPointToCurrentTransform(this.touchHandlingState.lastX, this.touchHandlingState.lastY);
+        this.touchHandlingState.dragTarget = undefined;
         this.activeTouchEvent = true;
     }
 
@@ -530,7 +689,16 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
             const currentPixelSize = this.structureManager.getPixelSize();
             const invertedCurrentTransform = this.ctxWrapper.getTransform().invertSelf();
 
-            const wasHandled = this.structureManager.getClientStructures().some(structure => {
+            // A drag stays with whatever it started on: the structure that took its first move, or the map.
+            // Otherwise, dragging one structure across another active one hands the drag over to that one
+            const dragTarget = this.touchHandlingState.dragTarget;
+            const candidates = dragTarget === undefined ?
+                this.structureManager.getClientStructures() :
+                this.structureManager.getClientStructures().filter(structure => {
+                    return structure === dragTarget;
+                });
+
+            const wasHandled = candidates.some(structure => {
                 const result = structure.translate(
                     this.touchHandlingState.dragStart.matrixTransform(invertedCurrentTransform),
                     {x: oldX, y: oldY},
@@ -541,6 +709,8 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
                 );
 
                 if (result.stopPropagation) {
+                    this.touchHandlingState.dragTarget = structure;
+
                     if (result.deleteMe === true) {
                         this.structureManager.removeMapStructure(structure);
                     }
@@ -560,6 +730,10 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
                 return;
             }
 
+            if (this.touchHandlingState.dragTarget === undefined) {
+                this.touchHandlingState.dragTarget = null;
+            }
+
             // If no location stopped event handling -> pan the whole map
             const pt = this.ctxWrapper.mapPointToCurrentTransform(this.touchHandlingState.lastX, this.touchHandlingState.lastY);
             this.ctxWrapper.translate(pt.x - this.touchHandlingState.dragStart.x, pt.y - this.touchHandlingState.dragStart.y);
@@ -570,6 +744,7 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
     protected endTranslate(evt: PanEndTouchHandlerEvent | PinchEndTouchHandlerEvent) : void {
         this.activeTouchEvent = false;
         this.touchHandlingState.dragStart = null;
+        this.touchHandlingState.dragTarget = undefined;
 
 
         this.structureManager.getClientStructures().forEach(structure => {
@@ -597,6 +772,7 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
         this.touchHandlingState.lastX = x;
         this.touchHandlingState.lastY = y;
         this.touchHandlingState.dragStart = this.ctxWrapper.mapPointToCurrentTransform(this.touchHandlingState.lastX, this.touchHandlingState.lastY);
+        this.touchHandlingState.dragTarget = undefined;
         this.activeTouchEvent = true;
     }
 
@@ -686,41 +862,6 @@ abstract class BaseMap<P, S> extends React.Component<P & MapProps, S & MapState 
         this.currentScaleFactor = scaleX;
     }
 
-    private drawValetudoGenuineAdvantage(ctx: CanvasRenderingContext2D) {
-        ctx.save();
-
-        ctx.fillStyle = this.props.paletteMode === "dark" ? "rgba(255, 255, 255, 0.3)" : "rgba(72, 72, 72, 0.5)";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "alphabetic";
-
-        const line1Text = "Activate Valetudo";
-        const line2Text = "Go to Settings to activate Valetudo.";
-
-        const line1FontSize = 24;
-        const line2FontSize = 14;
-        const paddingRight = 50;
-        const paddingBottom = considerHiDPI(70);
-        const lineSpacing = 8;
-
-        ctx.font = `500 ${line1FontSize}px "Segoe UI", "IBM Plex Sans", "Helvetica", sans-serif`;
-        const line1Width = ctx.measureText(line1Text).width;
-
-        ctx.font = `${line2FontSize}px "Segoe UI", "IBM Plex Sans", "Helvetica", sans-serif`;
-        const line2Width = ctx.measureText(line2Text).width;
-
-        const maxWidth = Math.max(line1Width, line2Width);
-
-        const xPos = this.canvas.width - maxWidth - paddingRight;
-        const bottomY = this.canvas.height - paddingBottom;
-
-        ctx.font = `500 ${line1FontSize}px "Segoe UI", "IBM Plex Sans", "Helvetica", sans-serif`;
-        ctx.fillText(line1Text, xPos, bottomY - line2FontSize - lineSpacing);
-
-        ctx.font = `${line2FontSize}px "Segoe UI", "IBM Plex Sans", "Helvetica", sans-serif`;
-        ctx.fillText(line2Text, xPos, bottomY);
-
-        ctx.restore();
-    }
 }
 
 

@@ -2,10 +2,10 @@ import React from "react";
 import {createTheme, CssBaseline, PaletteMode, ThemeProvider, useMediaQuery} from "@mui/material";
 import RouterChoice from "./RouterChoice";
 import CapabilitiesProvider from "./CapabilitiesProvider";
+import SplashBoundary from "./components/SplashBoundary";
 import {SnackbarProvider} from "notistack";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {ReactQueryDevtools} from "@tanstack/react-query-devtools";
-import {useLocalStorage} from "./hooks";
 import "@fontsource/ibm-plex-sans/300.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
@@ -17,7 +17,11 @@ const queryClient = new QueryClient();
 
 const App = (): React.ReactElement => {
     const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
-    const [paletteMode, setPaletteMode] = useLocalStorage<PaletteMode>("palette-mode", prefersDarkMode ? "dark" : "light");
+    // The theme follows the browser's (and so usually the system's) light or dark setting
+    const paletteMode: PaletteMode = prefersDarkMode ? "dark" : "light";
+    const setPaletteMode = React.useCallback((_newMode: PaletteMode) => {
+        /* intentional */
+    }, []);
 
     const theme = React.useMemo(
         () => {
@@ -58,9 +62,11 @@ const App = (): React.ReactElement => {
                 <CssBaseline/>
 
                 <SnackbarProvider maxSnack={3} autoHideDuration={5000}>
-                    <CapabilitiesProvider>
-                        <RouterChoice paletteMode={paletteMode} setPaletteMode={setPaletteMode}/>
-                    </CapabilitiesProvider>
+                    <SplashBoundary>
+                        <CapabilitiesProvider>
+                            <RouterChoice paletteMode={paletteMode} setPaletteMode={setPaletteMode}/>
+                        </CapabilitiesProvider>
+                    </SplashBoundary>
                 </SnackbarProvider>
             </ThemeProvider>
 

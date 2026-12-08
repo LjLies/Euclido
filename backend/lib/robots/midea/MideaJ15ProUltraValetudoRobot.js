@@ -16,6 +16,9 @@ class MideaJ15ProUltraValetudoRobot extends MideaModernValetudoRobot {
                 options,
                 {
                     waterGrades: MideaJ15ProUltraValetudoRobot.HIGH_RESOLUTION_WATER_GRADES,
+                    mapSegmentationCapability: capabilities.MideaCustomOrderMapSegmentationCapability,
+                    liveMapSession: true,
+                    operationModes: MideaModernValetudoRobot.EXTENDED_OPERATION_MODES,
                 }
             )
         );
@@ -38,6 +41,9 @@ class MideaJ15ProUltraValetudoRobot extends MideaModernValetudoRobot {
             capabilities.MideaCollisionAvoidantNavigationControlCapability,
             capabilities.MideaCarpetModeControlCapabilityV3,
             capabilities.MideaMapSegmentMaterialControlCapability,
+            capabilities.MideaEmergencyLightControlCapability,
+            capabilities.MideaMapSegmentCleaningSettingsCapability,
+            capabilities.MideaMapAnnotationsCapability,
             capabilities.MideaCleanRouteControlCapability,
             capabilities.MideaMopDockMopDryingTimeControlCapability,
             capabilities.MideaAutoEmptyDockAutoEmptyDurationControlCapabilityV2,
@@ -57,6 +63,8 @@ class MideaJ15ProUltraValetudoRobot extends MideaModernValetudoRobot {
         this.registerCapability(new LinuxDuststreamingCapability({
             robot: this,
             platform: LinuxDuststreamingCapability.PLATFORM.MIDEA_RK3566,
+            // 30 fps were hard to watch smoothly. 24 is the lowest rate duststreamer's MPEG-1 encoder accepts
+            framerate: 24,
             device: "/dev/video5",
             dimensions: {
                 width: 640,
@@ -85,6 +93,7 @@ class MideaJ15ProUltraValetudoRobot extends MideaModernValetudoRobot {
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.MOP_DOCK_WATER_USAGE),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.MOP_DOCK_SELF_CLEANING_FREQUENCY),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.THRESHOLD_RECOGNITION),
+                quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.CURTAIN_RECOGNITION),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.BRIDGE_BOOST),
             ]
         }));

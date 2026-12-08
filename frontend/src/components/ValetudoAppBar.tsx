@@ -5,13 +5,11 @@ import {
     Drawer,
     IconButton,
     List,
-    ListItem,
     ListItemButton,
     ListItemIcon,
     ListItemText,
     ListSubheader,
     PaletteMode,
-    Switch,
     Toolbar,
     Typography
 } from "@mui/material";
@@ -19,7 +17,6 @@ import React from "react";
 import {
     AccessTime as TimeIcon,
     Equalizer as StatisticsIcon,
-    DarkMode as DarkModeIcon,
     Map as MapManagementIcon,
     Home as HomeIcon,
     Article as LogIcon,
@@ -35,7 +32,7 @@ import {
     Wysiwyg as SystemInformationIcon,
     Info as AboutIcon,
     Help as HelpIcon,
-    SmartToy as AiIcon,
+    Tune as SegmentCleaningSettingsIcon,
     SvgIconComponent
 } from "@mui/icons-material";
 import {Link, useLocation} from "react-router-dom";
@@ -137,6 +134,17 @@ const menuTree: Array<MenuEntry | MenuSubEntry | MenuSubheader> = [
     },
     {
         kind: "MenuEntry",
+        route: "/robot/room_settings",
+        title: "Room Settings",
+        menuIcon: SegmentCleaningSettingsIcon,
+        menuText: "Room Settings",
+        requiredCapabilities: {
+            capabilities: [Capability.MapSegmentCleaningSettings],
+            type: "allof"
+        }
+    },
+    {
+        kind: "MenuEntry",
         route: "/robot/camera",
         title: "Camera",
         menuIcon: CameraIcon,
@@ -187,6 +195,12 @@ const menuTree: Array<MenuEntry | MenuSubEntry | MenuSubheader> = [
         kind: "MenuSubEntry",
         route: "/options/map_management/annotations",
         title: "Map Annotations",
+        parentRoute: "/options/map_management"
+    },
+    {
+        kind: "MenuSubEntry",
+        route: "/options/map_management/maps",
+        title: "Maps",
         parentRoute: "/options/map_management"
     },
     {
@@ -260,15 +274,9 @@ const menuTree: Array<MenuEntry | MenuSubEntry | MenuSubheader> = [
     {
         kind: "MenuEntry",
         route: "/options/valetudo",
-        title: "Valetudo Options",
+        title: "Euclido Options",
         menuIcon: ValetudoMonochromeIcon,
-        menuText: "Valetudo"
-    },
-    {
-        kind: "MenuSubEntry",
-        route: "/options/valetudo/analytics",
-        title: "Analytics",
-        parentRoute: "/options/valetudo"
+        menuText: "Euclido"
     },
     {
         kind: "Subheader",
@@ -304,13 +312,6 @@ const menuTree: Array<MenuEntry | MenuSubEntry | MenuSubheader> = [
     },
     {
         kind: "MenuEntry",
-        route: "/valetudo/ai",
-        title: "AI Assistant",
-        menuIcon: AiIcon,
-        menuText: "AI Assistant"
-    },
-    {
-        kind: "MenuEntry",
         route: "/valetudo/help",
         title: "General Help",
         menuIcon: HelpIcon,
@@ -319,9 +320,9 @@ const menuTree: Array<MenuEntry | MenuSubEntry | MenuSubheader> = [
     {
         kind: "MenuEntry",
         route: "/valetudo/about",
-        title: "About Valetudo",
+        title: "About Euclido",
         menuIcon: AboutIcon,
-        menuText: "About Valetudo"
+        menuText: "About Euclido"
     },
 ];
 
@@ -360,15 +361,57 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
         });
 
         if (ret !== "") {
-            document.title = `Valetudo - ${ret}`;
+            document.title = `Euclido - ${ret}`;
         } else {
-            document.title = "Valetudo";
+            document.title = "Euclido";
         }
 
         return currentMenuEntry.title;
     }, [currentLocation, currentMenuEntry]);
 
     const drawerContent = React.useMemo(() => {
+        const drawerMenuTree = menuTree.filter(item => {
+            return item.kind !== "MenuSubEntry";
+        });
+
+        const hasRequiredCapability = (node: MenuEntry | MenuSubheader): boolean => {
+            if (node.requiredCapabilities) {
+                switch (node.requiredCapabilities.type) {
+                    case "allof": {
+                        if (!node.requiredCapabilities.capabilities.every(capability => {
+                            const idx = Object.values(Capability).indexOf(capability);
+                            return robotCapabilities[idx];
+                        })) {
+                            return false;
+                        }
+
+                        break;
+                    }
+                    case "anyof": {
+                        if (!node.requiredCapabilities.capabilities.some(capability => {
+                            const idx = Object.values(Capability).indexOf(capability);
+                            return robotCapabilities[idx];
+                        })) {
+                            return false;
+                        }
+
+                        break;
+                    }
+                }
+            }
+
+            return true;
+        };
+
+        const menuEntryIsVisible = (entry: MenuEntry): boolean => {
+            // This breaks with the menu generation logic and should likely be refactored if it ever gains siblings
+            if (entry.route === "/robot/camera" && !duststreamingEnabled) {
+                return false;
+            }
+
+            return hasRequiredCapability(entry);
+        };
+
         return (
             <Box
                 sx={{width: 250}}
@@ -385,34 +428,24 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                 }}
             >
                 <List>
-                    {menuTree.filter(item => {
-                        return item.kind !== "MenuSubEntry";
-                    }).map((value, idx) => {
+                    {drawerMenuTree.map((value, idx) => {
                         switch (value.kind) {
-                            case "Subheader":
-                                if (value.requiredCapabilities) {
-                                    switch (value.requiredCapabilities.type) {
-                                        case "allof": {
-                                            if (!value.requiredCapabilities.capabilities.every(capability => {
-                                                const idx = Object.values(Capability).indexOf(capability);
-                                                return robotCapabilities[idx];
-                                            })) {
-                                                return null;
-                                            }
+                            case "Subheader": {
+                                if (!hasRequiredCapability(value)) {
+                                    return null;
+                                }
 
-                                            break;
-                                        }
-                                        case "anyof": {
-                                            if (!value.requiredCapabilities.capabilities.some(capability => {
-                                                const idx = Object.values(Capability).indexOf(capability);
-                                                return robotCapabilities[idx];
-                                            })) {
-                                                return null;
-                                            }
+                                const nextSubheaderIdx = drawerMenuTree.findIndex((other, otherIdx) => {
+                                    return otherIdx > idx && other.kind === "Subheader";
+                                });
+                                const groupEndIdx = nextSubheaderIdx === -1 ? drawerMenuTree.length : nextSubheaderIdx;
 
-                                            break;
-                                        }
-                                    }
+                                const hasVisibleGroupEntries = drawerMenuTree.slice(idx + 1, groupEndIdx).some(other => {
+                                    return other.kind === "MenuEntry" && menuEntryIsVisible(other);
+                                });
+
+                                if (!hasVisibleGroupEntries) {
+                                    return null;
                                 }
 
                                 return (
@@ -428,36 +461,11 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                                         {value.title}
                                     </ListSubheader>
                                 );
+                            }
 
                             case "MenuEntry": {
-                                // This breaks with the menu generation logic and should likely be refactored if it ever gains siblings
-                                if (value.route === "/robot/camera" && !duststreamingEnabled) {
+                                if (!menuEntryIsVisible(value)) {
                                     return null;
-                                }
-
-                                if (value.requiredCapabilities) {
-                                    switch (value.requiredCapabilities.type) {
-                                        case "allof": {
-                                            if (!value.requiredCapabilities.capabilities.every(capability => {
-                                                const idx = Object.values(Capability).indexOf(capability);
-                                                return robotCapabilities[idx];
-                                            })) {
-                                                return null;
-                                            }
-
-                                            break;
-                                        }
-                                        case "anyof": {
-                                            if (!value.requiredCapabilities.capabilities.some(capability => {
-                                                const idx = Object.values(Capability).indexOf(capability);
-                                                return robotCapabilities[idx];
-                                            })) {
-                                                return null;
-                                            }
-
-                                            break;
-                                        }
-                                    }
                                 }
 
                                 const ItemIcon = value.menuIcon;
@@ -480,24 +488,6 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                     })}
 
                     <Divider/>
-                    <ListItem
-                        onClick={(e) => e.stopPropagation()}
-                        sx={{
-                            userSelect: "none"
-                        }}
-                    >
-                        <ListItemIcon>
-                            <DarkModeIcon/>
-                        </ListItemIcon>
-                        <ListItemText primary="Dark mode"/>
-                        <Switch
-                            edge="end"
-                            onChange={(e) => {
-                                setPaletteMode(e.target.checked ? "dark" : "light");
-                            }}
-                            checked={paletteMode === "dark"}
-                        />
-                    </ListItem>
 
 
                     <ListSubheader
@@ -532,11 +522,11 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                         <ListItemIcon>
                             <DocsIcon/>
                         </ListItemIcon>
-                        <ListItemText primary="Docs"/>
+                        <ListItemText primary="Docs (Valetudo)"/>
                     </ListItemButton>
                     <ListItemButton
                         component="a"
-                        href="https://github.com/Hypfer/Valetudo"
+                        href="https://github.com/LjLies/Euclido"
                         target="_blank"
                         rel="noopener"
                         onClick={(e) => e.stopPropagation()}
@@ -544,11 +534,11 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                         <ListItemIcon>
                             <GithubIcon/>
                         </ListItemIcon>
-                        <ListItemText primary="Hypfer/Valetudo"/>
+                        <ListItemText primary="LjLies/Euclido"/>
                     </ListItemButton>
                     <ListItemButton
                         component="a"
-                        href="https://github.com/sponsors/Hypfer"
+                        href="https://dontvacuum.me/"
                         target="_blank"
                         rel="noopener"
                         onClick={(e) => e.stopPropagation()}
@@ -563,7 +553,7 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                 </List>
             </Box>
         );
-    }, [currentLocation, paletteMode, setPaletteMode, robotCapabilities, duststreamingEnabled]);
+    }, [currentLocation, robotCapabilities, duststreamingEnabled]);
 
     const toolbarContent = React.useMemo(() => {
         switch (currentMenuEntry.kind) {

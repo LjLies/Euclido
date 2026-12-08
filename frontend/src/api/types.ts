@@ -25,6 +25,7 @@ export enum Capability {
     MapSegmentEdit = "MapSegmentEditCapability",
     MapSegmentRename = "MapSegmentRenameCapability",
     MapSegmentMaterialControl = "MapSegmentMaterialControlCapability",
+    MapSegmentCleaningSettings = "MapSegmentCleaningSettingsCapability",
     MapSegmentation = "MapSegmentationCapability",
     MapSnapshot = "MapSnapshotCapability",
     MappingPass = "MappingPassCapability",
@@ -43,6 +44,7 @@ export enum Capability {
     PersistentMapControl = "PersistentMapControlCapability",
     SpeakerTest = "SpeakerTestCapability",
     SpeakerVolumeControl = "SpeakerVolumeControlCapability",
+    EmergencyLightControl = "EmergencyLightControlCapability",
     TotalStatistics = "TotalStatisticsCapability",
     VoicePackManagement = "VoicePackManagementCapability",
     WaterUsageControl = "WaterUsageControlCapability",
@@ -204,6 +206,31 @@ export interface MapSegmentMaterialControlRequestParameters {
 
 export interface MapSegmentMaterialControlProperties {
     supportedMaterials: Array<MapSegmentMaterial>;
+}
+
+export interface MapSegmentCleaningSettingsEntry {
+    id: string;
+    iterations: number;
+    operationMode: string;
+    fanSpeed: string;
+    waterGrade: string;
+    cleanRoute: string;
+}
+
+export interface MapSegmentCleaningSettings {
+    order: Array<string>;
+    segments: Array<MapSegmentCleaningSettingsEntry>;
+}
+
+export interface MapSegmentCleaningSettingsProperties {
+    iterationCount: {
+        min: number;
+        max: number;
+    };
+    operationModes: Array<string>;
+    fanSpeeds: Array<string>;
+    waterGrades: Array<string>;
+    cleanRoutes: Array<string>;
 }
 
 export type ConsumableType = "filter" | "brush" | "mop" | "detergent" | "bin" | "cleaning" ;
@@ -435,6 +462,10 @@ export interface SpeakerVolumeState {
     volume: number;
 }
 
+export interface EmergencyLightState {
+    level: number;
+}
+
 export interface VoicePackManagementStatus {
     currentLanguage: string;
     operationStatus: {
@@ -603,6 +634,7 @@ export interface RobotProperties {
 
 export interface ValetudoCustomizations {
     friendlyName: string;
+    mapRotation?: number;
 }
 
 export type CarpetSensorMode = "off" | "avoid" | "cross" | "lift" | "detach";
@@ -675,7 +707,7 @@ export interface CleanRouteControlProperties {
     oneTime: Array<CleanRoute>,
 }
 
-export type MopDockMopDryingDuration = "2h" | "3h" | "4h" | "cold";
+export type MopDockMopDryingDuration = "2h" | "3h" | "4h" | "5h" | "quiet" | "cold";
 
 export interface MopDockMopDryingTimePayload {
     duration: MopDockMopDryingDuration
