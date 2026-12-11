@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-12-11T18:22:34.327Z",
+  "version": "18df42dca804de53aa980d97fdf3feee2d24de62",
+  "sha256sums": {
+    "valetudo-armv7": "3931259dd7775f5ab425023d7e2dddbaa7c602b34ebf812499cf54ef75ffd039",
+    "valetudo-armv7-lowmem": "aac409e78955f3f95920da5ddb11ad3e29144a5955f98a70f50543ddc0bc4675",
+    "valetudo-aarch64": "495fe13df6d0ff74c8805d7d009a08a6edfbbbe00d1934f60f70f8e024258971",
+    "valetudo-armv7.upx": "3f58054f24d0e8ed5155194b25a8fd2b6fe444ba2b6f6ebcd093710b13d31e9f",
+    "valetudo-armv7-lowmem.upx": "4045192408a09706698d3f50b81bb2fd33aa246ff0607325b972420e445763ec",
+    "valetudo-aarch64.upx": "4e5b2b509dc5e56394fe0ffc60effc9fe744577d4c40cb3123ab105441a9d8a2"
+  },
+  "changelog": "## Euclido nightly (2026-12-11T18:22:34.189Z)\n\n### Fixes\n\n- Merge pull request #24 from LjLies/claude/midea-resume-resumable [`18df42d`](https://github.com/LjLies/Euclido/commit/18df42dca804de53aa980d97fdf3feee2d24de62)\n- **vendor.midea**: Note that a job asleep after a long pause is resumable too [`42141c5`](https://github.com/LjLies/Euclido/commit/42141c5f0cbb330c266a6ae2ea50c5e5ff679c71)\n- Merge pull request #35 from LuccoJ/claude/remove-startup-jokes [`43998ed`](https://github.com/LjLies/Euclido/commit/43998edaf90da1b73f0d67d4a6a8d004b436d4b7)\n- **ui**: Remove the rotating joke hints from the loading screen [`fd57af8`](https://github.com/LjLies/Euclido/commit/fd57af864f6bc084799f4c10f268b6ee2dccc7ee)\n- Merge pull request #34 from LuccoJ/claude/room-settings-readback [`ce4d88b`](https://github.com/LjLies/Euclido/commit/ce4d88b71f549a71f4f598ebedcce0c318e07428)\n"
+}
