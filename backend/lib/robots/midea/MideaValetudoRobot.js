@@ -26,7 +26,7 @@ const CA_KEY_PATH = "/etc/ssl/valetudo/ca.key";
 const CA_CERT_PATH = "/etc/ssl/valetudo/ca.pem";
 const OBSTACLE_SOUND_DIRECTORIES = ["/userdata/sounds/objects", "/oem/sound/objects"];
 const OBSTACLE_SOUND_MIN_INTERVAL = 3000; // ms, between any two sounds
-const OBSTACLE_SOUND_SAME_NAME_INTERVAL = 15000; // ms, before the same obstacle is announced again
+const OBSTACLE_SOUND_SAME_NAME_INTERVAL = 60000; // ms, before the same obstacle is announced again
 const FILL_LIGHT_PATH = "/sys/devices/platform/pwm_fill_light_control/level"; // 0-255
 const BIND_IP = "127.0.13.37";
 
