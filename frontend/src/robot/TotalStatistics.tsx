@@ -1,273 +1,104 @@
 import React from "react";
 import {
+    Box,
     Button,
     Card,
     CardContent,
-    CardMedia,
-    Dialog, DialogActions, DialogContent,
+    Dialog,
+    DialogActions,
+    DialogContent,
     DialogTitle,
     Grid2,
-    IconButton,
     Skeleton,
     Typography,
-    useTheme,
 } from "@mui/material";
 import {Capability, useTotalStatisticsQuery, ValetudoDataPoint} from "../api";
 import {useCapabilitiesSupported} from "../CapabilitiesProvider";
 import PaperContainer from "../components/PaperContainer";
-import {adjustHexColorBrightness, getFriendlyStatName, getHumanReadableStatValue} from "../utils";
-import {History as HistoryIcon} from "@mui/icons-material";
-import {StatisticsAchievement, statisticsAchievements} from "./res/StatisticsAchievements";
+import {getFriendlyStatName, getHumanReadableStatValue} from "../utils";
+import {statisticsAchievements} from "./res/StatisticsAchievements";
 import {useIsMobileView} from "../hooks";
+import StatisticsBadge from "./StatisticsBadge";
 
-const achievementColors = {
-    light: {
-        foreground: "#ffb922",
-        text: "#ffb922",
-        background: "#002990"
-    },
-    dark: {
-        foreground: "",
-        text: "",
-        background: ""
-    },
-    noAchievement: {
-        foreground: "#191919",
-        text: "#191919",
-        background: "#333333"
-    }
-};
-achievementColors.dark = {
-    foreground: adjustHexColorBrightness(achievementColors.light.foreground, -20),
-    text: adjustHexColorBrightness(achievementColors.light.foreground, -5),
-    background: adjustHexColorBrightness(achievementColors.light.background, -20),
-};
-
-const StatisticsGridItem: React.FunctionComponent<{ dataPoint: ValetudoDataPoint}> = ({ dataPoint}): React.ReactElement => {
+const StatisticsGridItem = ({dataPoint}: {dataPoint: ValetudoDataPoint}): React.ReactElement => {
     const [overviewDialogOpen, setOverviewDialogOpen] = React.useState(false);
+    const dialogTitleId = React.useId();
     const mobileView = useIsMobileView();
-
-    const mostRecentAchievement = statisticsAchievements[dataPoint.type].find(achievement => {
-        return dataPoint.value >= achievement.value;
-    });
+    const statName = getFriendlyStatName(dataPoint);
+    const achievements = statisticsAchievements[dataPoint.type];
+    const latestAchievement = achievements.find(achievement => dataPoint.value >= achievement.value);
 
     return (
-        <>
-            <Grid2 size={{xs: 12, sm:4}} style={{userSelect: "none"}}>
-                <Card style={{height: "100%"}}>
-                    <Grid2 container style={{height: "100%"}}>
-                        <Grid2
-                            style={{
-                                marginLeft: "auto",
-                                marginRight: "auto"
-                            }}
-                        >
-                            <CardMedia
-                                component={StatisticsAward}
-                                achievement={mostRecentAchievement}
-                                achieved={mostRecentAchievement !== undefined}
-                            />
-                        </Grid2>
-                        <Grid2 style={{alignSelf: "flex-end", width: "100%"}}>
-                            <CardContent style={{paddingBottom: "16px"}}>
-                                {<Typography variant="body1" mb={2}>
-                                    {mostRecentAchievement?.description || "No achievement yet"}
-                                </Typography>}
-
-                                <Grid2 container>
-                                    <Grid2
-                                        style={{
-                                            flexGrow: 3
-                                        }}
-                                    >
-                                        <Typography sx={{fontSize: 14}} color="text.secondary" gutterBottom>
-                                            {`Total ${getFriendlyStatName(dataPoint)}`}
-                                        </Typography>
-                                        <Typography variant="h5" component="div">
-                                            {getHumanReadableStatValue(dataPoint)}
-                                        </Typography>
-                                    </Grid2>
-                                    <Grid2
-                                        style={{marginTop: "auto"}}
-                                    >
-                                        <IconButton
-                                            onClick={() => {
-                                                setOverviewDialogOpen(true);
-                                            }}
-                                            title="Achievement Overview"
-                                        >
-                                            <HistoryIcon/>
-                                        </IconButton>
-                                    </Grid2>
-                                </Grid2>
-                            </CardContent>
-                        </Grid2>
-                    </Grid2>
-                </Card>
-            </Grid2>
+        <Grid2 size={{xs: 12, sm: 4}}>
+            <Card variant="outlined" sx={{height: "100%"}}>
+                <CardContent sx={{height: "100%", display: "flex", flexDirection: "column", gap: 2}}>
+                    <Box>
+                        <Typography variant="overline" component="h2" color="text.secondary">
+                            Total {statName}
+                        </Typography>
+                        <Typography variant="h5" component="p" sx={{fontVariantNumeric: "tabular-nums"}}>
+                            {getHumanReadableStatValue(dataPoint)}
+                        </Typography>
+                    </Box>
+                    <Box sx={{flexGrow: 1, borderTop: 1, borderColor: "divider", pt: 2}}>
+                        <StatisticsBadge type={dataPoint.type} achievement={latestAchievement}/>
+                        {latestAchievement && (
+                            <Typography variant="body2" color="text.secondary" textAlign="center" sx={{mt: 1}}>
+                                {latestAchievement.description}
+                            </Typography>
+                        )}
+                    </Box>
+                    <Button variant="outlined" aria-label={`View ${statName.toLowerCase()} achievements`}
+                        onClick={() => setOverviewDialogOpen(true)}>
+                        View achievements
+                    </Button>
+                </CardContent>
+            </Card>
             <Dialog
                 open={overviewDialogOpen}
-                onClose={() => {
-                    setOverviewDialogOpen(false);
-                }}
+                onClose={() => setOverviewDialogOpen(false)}
                 fullScreen={mobileView}
+                fullWidth
+                maxWidth="md"
+                aria-labelledby={dialogTitleId}
             >
-                <DialogTitle style={{userSelect: "none"}}>
-                    {getFriendlyStatName(dataPoint)} Achievements
-                </DialogTitle>
-
+                <DialogTitle id={dialogTitleId}>{statName} Achievements</DialogTitle>
                 <DialogContent dividers>
                     <Grid2 container spacing={2}>
-                        {[...statisticsAchievements[dataPoint.type]].reverse().map((achievement, i) => {
-                            const notYetAchievedAchievement : StatisticsAchievement = {
-                                value: achievement.value,
-                                title: "?",
-                                description: "Not yet achieved"
-                            };
+                        {[...achievements].reverse().map(achievement => {
                             const achieved = dataPoint.value >= achievement.value;
-                            const achievementToDisplay = achieved ? achievement : notYetAchievedAchievement;
 
                             return (
-                                <Grid2 size={{xs: 12, sm:4}} style={{userSelect: "none"}} key={`${dataPoint.type}_overview_${i}`}>
-                                    <Card style={{height: "100%"}}>
-                                        <Grid2 container style={{height: "100%"}}>
-                                            <Grid2
-                                                style={{
-                                                    marginLeft: "auto",
-                                                    marginRight: "auto"
-                                                }}
-                                            >
-                                                <CardMedia
-                                                    component={StatisticsAward}
-                                                    achievement={achievementToDisplay}
-                                                    achieved={achieved}
-                                                />
-                                            </Grid2>
-                                            <Grid2 style={{alignSelf: "flex-end", width: "100%"}}>
-                                                <CardContent style={{paddingBottom: "16px"}}>
-                                                    <Typography variant="body1" mb={2}>
-                                                        {achievementToDisplay.description}
+                                <Grid2 size={{xs: 6, sm: 4}} key={achievement.value}>
+                                    <Card variant="outlined" sx={{height: "100%"}}>
+                                        <CardContent sx={{px: {xs: 1, sm: 2}}}>
+                                            <StatisticsBadge type={dataPoint.type}
+                                                achievement={achieved ? achievement : undefined}/>
+                                            {achieved && (
+                                                <>
+                                                    <Typography variant="body2" sx={{mt: 1}}>
+                                                        {achievement.description}
                                                     </Typography>
-                                                    {
-                                                        achieved && <>
-                                                            <Typography sx={{fontSize: 14}} color="text.secondary" gutterBottom>
-                                                                Achieved at
-                                                            </Typography>
-                                                            <Typography variant="body1" mb={2}>
-                                                                {
-                                                                    getHumanReadableStatValue({
-                                                                        type: dataPoint.type,
-                                                                        value: achievementToDisplay.value,
-                                                                        timestamp: dataPoint.timestamp
-                                                                    })
-                                                                }
-                                                            </Typography>
-                                                        </>
-                                                    }
-                                                </CardContent>
-                                            </Grid2>
-                                        </Grid2>
+                                                    <Typography variant="body2" color="text.secondary" sx={{mt: 1}}>
+                                                        Achieved at {getHumanReadableStatValue({
+                                                            ...dataPoint,
+                                                            value: achievement.value,
+                                                        })}
+                                                    </Typography>
+                                                </>
+                                            )}
+                                        </CardContent>
                                     </Card>
                                 </Grid2>
                             );
                         })}
                     </Grid2>
-
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => {
-                        setOverviewDialogOpen(false);
-                    }}>Close</Button>
+                    <Button onClick={() => setOverviewDialogOpen(false)}>Close</Button>
                 </DialogActions>
             </Dialog>
-        </>
-    );
-};
-
-const StatisticsAward: React.FunctionComponent<{ achievement?: StatisticsAchievement, achieved?: boolean }> = ({achievement, achieved}): React.ReactElement => {
-    const theme = useTheme();
-
-    let foregroundColor;
-    let textColor;
-    let backgroundColor;
-    let ribbonFill;
-
-
-    if (achievement && achieved) {
-        ribbonFill = "url(#ribbonGradient)";
-
-        if (theme.palette.mode === "light") {
-            foregroundColor = achievementColors.light.foreground;
-            textColor = achievementColors.light.text;
-            backgroundColor = achievementColors.light.background;
-        } else {
-            foregroundColor = achievementColors.dark.foreground;
-            textColor = achievementColors.dark.text;
-            backgroundColor = achievementColors.dark.background;
-        }
-
-    } else {
-        foregroundColor = achievementColors.noAchievement.foreground;
-        textColor = achievementColors.noAchievement.text;
-        backgroundColor = achievementColors.noAchievement.background;
-
-        ribbonFill = "url(#ribbonGradientDisabled)";
-    }
-
-    let fontSize = 14;
-    let textAnchorY = 54;
-
-    if (achievement?.title) {
-        if (achievement.title.length >= 14) {
-            fontSize = 8;
-            textAnchorY = 52.5;
-        } else if (achievement.title.length >= 12) {
-            fontSize = 10;
-            textAnchorY = 53;
-        } else if (achievement.title.length >= 10) {
-            fontSize = 12;
-            textAnchorY = 53.5;
-        }
-    }
-
-    return (
-        <div
-            style={{
-                width:"90%",
-                marginLeft: "auto",
-                marginRight: "auto",
-
-                marginTop: "1rem",
-
-                userSelect: "none"
-            }}
-        >
-            <svg width="300" height="360" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" style={{width: "100%", height: "100%"}}>
-                <defs>
-                    <linearGradient id="ribbonGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" style={{stopColor: "#000934", stopOpacity: 1}} />
-                        <stop offset="80%" style={{stopColor: "#000b67", stopOpacity: 1}}/>
-                    </linearGradient>
-                    <linearGradient id="ribbonGradientDisabled" x1="0%" y1="-50%" x2="0%" y2="100%">
-                        <stop offset="0%" style={{stopColor: "#111111", stopOpacity: 1}} />
-                        <stop offset="80%" style={{stopColor: "#222222", stopOpacity: 1}}/>
-                    </linearGradient>
-                </defs>
-                <g transform="matrix(.97692 0 0 .96031 -23.268 -4.3406)">
-                    <path d="m45.608 69.55h58.738v59.93l-29.369-15.115-29.369 15.115z" fill={ribbonFill}/>
-                    <path d="m47.655 69.55h54.69v56.233l-27.345-14.182-27.345 14.182z" fill="none" stroke={foregroundColor} strokeWidth=".93469"/>
-                </g>
-                <g transform="matrix(.97692 0 0 .97692 -23.269 -5.3921)" stroke={foregroundColor}>
-                    <path d="m75 106.08-8.67-5.792-10.226 2.033-5.793-8.668-10.226-2.035-2.035-10.226-8.669-5.793 2.033-10.226-5.792-8.67 5.792-8.67-2.033-10.226 8.669-5.793 2.035-10.226 10.226-2.035 5.793-8.669 10.226 2.033 8.67-5.792 8.67 5.792 10.226-2.033 5.793 8.669 10.226 2.035 2.035 10.226 8.668 5.793-2.033 10.226 5.792 8.67-5.792 8.67 2.033 10.226-8.668 5.793-2.035 10.226-10.226 2.035-5.793 8.668-10.226-2.033z" fill={backgroundColor} strokeWidth="3"/>
-                    <path d="m75 101.51-7.8677-5.2561-9.2797 1.8449-5.2569-7.866-9.2797-1.8467-1.8467-9.2798-7.8668-5.257 1.8449-9.2798-5.256-7.8678 5.256-7.8678-1.8449-9.2798 7.8668-5.257 1.8467-9.2798 9.2797-1.8467 5.2569-7.8669 9.2797 1.8449 7.8677-5.2561 7.8677 5.2561 9.2797-1.8449 5.2569 7.8669 9.2797 1.8467 1.8467 9.2798 7.8659 5.257-1.8449 9.2798 5.256 7.8678-5.256 7.8678 1.8449 9.2798-7.8659 5.257-1.8467 9.2798-9.2797 1.8467-5.2569 7.866-9.2797-1.8449z" fill="none" strokeWidth=".90747"/>
-                </g>
-                <text x="50" y="50">
-                    <tspan x="50" y={textAnchorY} fill={textColor} fontSize={fontSize} textAnchor="middle">
-                        {achievement?.title}
-                    </tspan>
-                </text>
-            </svg>
-        </div>
+        </Grid2>
     );
 };
 
@@ -289,7 +120,7 @@ const TotalStatisticsInternal: React.FunctionComponent = (): React.ReactElement 
             return <Typography color="error">Error loading statistics</Typography>;
         }
 
-        const statistics = totalStatisticsState.sort((a, b) => {
+        const statistics = [...totalStatisticsState].sort((a, b) => {
             const aMapped = SORT_ORDER[a.type] ?? 10;
             const bMapped = SORT_ORDER[b.type] ?? 10;
 

@@ -383,7 +383,7 @@ const TYPE_SORT_MAPPING = {
 const wallColor = hexToRgb("#333333");
 
 export const COLORS: LayerColors = {
-    floor: hexToRgb(lightPalette.blue),
+    floor: hexToRgb("#e6e5e1"),
     wall: wallColor,
     segments: [
         hexToRgb(lightPalette.teal),
@@ -413,7 +413,7 @@ export const BACKGROUND_ACCENT_COLORS: LayerColors = {
 };
 
 export const DARK_COLORS: LayerColors = {
-    floor: hexToRgb(darkPalette.blue),
+    floor: hexToRgb("#626260"),
     wall: wallColor,
     segments: [
         hexToRgb(darkPalette.teal),
