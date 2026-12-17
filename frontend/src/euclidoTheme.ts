@@ -5,6 +5,7 @@ export const euclidoTheme = (mode: PaletteMode): ThemeOptions => {
     const ink = dark ? "#f2f2f0" : "#161616";
     const paper = dark ? "#191919" : "#ffffff";
     const rule = alpha(ink, 0.22);
+    const focusRing = {outline: `2px solid ${ink}`, outlineOffset: 2};
 
     return {
         palette: {
@@ -26,7 +27,7 @@ export const euclidoTheme = (mode: PaletteMode): ThemeOptions => {
         components: {
             MuiCssBaseline: {
                 styleOverrides: {
-                    ":focus-visible": {outline: `2px solid ${ink}`, outlineOffset: 2},
+                    ":focus-visible": focusRing,
                 },
             },
             MuiPaper: {
@@ -34,9 +35,14 @@ export const euclidoTheme = (mode: PaletteMode): ThemeOptions => {
                 styleOverrides: {root: {backgroundImage: "none", border: `1px solid ${rule}`}},
             },
             MuiAppBar: {
-                defaultProps: {color: "inherit"},
+                defaultProps: {color: "inherit", elevation: 0},
                 styleOverrides: {
                     root: {backgroundColor: paper, border: 0, borderBottom: `1px solid ${rule}`},
+                },
+            },
+            MuiButtonBase: {
+                styleOverrides: {
+                    root: {"&.Mui-focusVisible": focusRing},
                 },
             },
             MuiButton: {
