@@ -1,5 +1,6 @@
 import React from "react";
 import {createTheme, CssBaseline, PaletteMode, ThemeProvider, useMediaQuery} from "@mui/material";
+import {euclidoTheme} from "./euclidoTheme";
 import RouterChoice from "./RouterChoice";
 import CapabilitiesProvider from "./CapabilitiesProvider";
 import SplashBoundary from "./components/SplashBoundary";
@@ -32,13 +33,7 @@ const App = (): React.ReactElement => {
             });
 
             return createTheme({
-                typography: {
-                    fontFamily: '"IBM Plex Sans", "Helvetica", sans-serif',
-                    fontSize: 15,
-                },
-                palette: {
-                    mode: paletteMode,
-                },
+                ...euclidoTheme(paletteMode),
                 transitions: {
                     duration: transitionDurations
                 },

@@ -26,6 +26,7 @@ For Eureka (Midea) J15 robots:
 - Camera streaming at 24 fps instead of 30 fps, although you may still have mixed luck with it on this robot's board.
 
 For all robots:
+- A **geometric web interface** with neutral surfaces, fine outlines and redesigned Statistics achievement badges.
 - **Map rotation** in steps of 90°, saved per robot (Map Options → Maps).
 - **Keyboard shortcuts** on the map: Delete removes the selected zone, wall or area, Escape deselects it, Tab steps
   through them and the arrow keys move them. The restriction and annotation editors also get **Undo** (button or Ctrl+Z).
