@@ -573,6 +573,7 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                         >
                             <MenuIcon/>
                         </IconButton>
+                        <ValetudoMonochromeIcon sx={{mr: 1.5, fontSize: "1.6rem"}}/>
                         <Typography variant="h6" component="div" sx={{flexGrow: 1}}>
                             {pageTitle}
                         </Typography>
@@ -593,6 +594,7 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                         >
                             <BackIcon/>
                         </IconButton>
+                        <ValetudoMonochromeIcon sx={{mr: 1.5, fontSize: "1.6rem"}}/>
                         <Typography variant="h6" component="div" sx={{flexGrow: 1}}>
                             {pageTitle}
                         </Typography>
