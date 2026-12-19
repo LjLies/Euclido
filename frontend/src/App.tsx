@@ -11,6 +11,7 @@ import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/700.css";
 import "@fontsource/jetbrains-mono/200.css";
+import {createEuclidoThemeOptions} from "./theme/euclidoTheme";
 
 const ANIMATION_SPEED = 2;
 const queryClient = new QueryClient();
@@ -32,13 +33,7 @@ const App = (): React.ReactElement => {
             });
 
             return createTheme({
-                typography: {
-                    fontFamily: '"IBM Plex Sans", "Helvetica", sans-serif',
-                    fontSize: 15,
-                },
-                palette: {
-                    mode: paletteMode,
-                },
+                ...createEuclidoThemeOptions(paletteMode),
                 transitions: {
                     duration: transitionDurations
                 },
