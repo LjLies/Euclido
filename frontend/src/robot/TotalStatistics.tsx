@@ -22,19 +22,17 @@ import StatisticsBadge from "./res/StatisticsBadge";
 import {useIsMobileView} from "../hooks";
 
 const badgeTitleSx = {
-    fontSize: "0.78rem",
+    fontSize: "1rem",
     fontWeight: 500,
-    letterSpacing: "0.22em",
-    textTransform: "uppercase",
+    letterSpacing: "0.03em",
     textAlign: "center",
     lineHeight: 1.4
 } as const;
 
 const statLabelSx = {
-    fontSize: "0.7rem",
-    fontWeight: 500,
-    letterSpacing: "0.18em",
-    textTransform: "uppercase",
+    fontSize: "0.78rem",
+    fontWeight: 400,
+    letterSpacing: "0.04em",
     color: "text.secondary"
 } as const;
 
