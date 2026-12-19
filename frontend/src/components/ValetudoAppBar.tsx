@@ -1,3 +1,4 @@
+import EuclidoMark from "../assets/icons/euclido_logo.svg?react";
 import {
     AppBar,
     Box,
@@ -16,22 +17,22 @@ import {
 import React from "react";
 import {
     AccessTime as TimeIcon,
-    Equalizer as StatisticsIcon,
-    Map as MapManagementIcon,
-    Home as HomeIcon,
-    Article as LogIcon,
+    BarChartOutlined as StatisticsIcon,
+    MapOutlined as MapManagementIcon,
+    HomeOutlined as HomeIcon,
+    ArticleOutlined as LogIcon,
     Menu as MenuIcon,
     ArrowBack as BackIcon,
     PendingActions as PendingActionsIcon,
-    Hub as ConnectivityIcon,
+    HubOutlined as ConnectivityIcon,
     SystemUpdateAlt as UpdaterIcon,
     SettingsRemote as SettingsRemoteIcon,
-    Videocam as CameraIcon,
+    VideocamOutlined as CameraIcon,
     GitHub as GithubIcon,
-    MenuBook as DocsIcon,
+    MenuBookOutlined as DocsIcon,
     Wysiwyg as SystemInformationIcon,
-    Info as AboutIcon,
-    Help as HelpIcon,
+    InfoOutlined as AboutIcon,
+    HelpOutline as HelpIcon,
     Tune as SegmentCleaningSettingsIcon,
     SvgIconComponent
 } from "@mui/icons-material";
@@ -573,7 +574,6 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                         >
                             <MenuIcon/>
                         </IconButton>
-                        <ValetudoMonochromeIcon sx={{mr: 1.5, fontSize: "1.6rem"}}/>
                         <Typography variant="h6" component="div" sx={{flexGrow: 1}}>
                             {pageTitle}
                         </Typography>
@@ -594,7 +594,6 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                         >
                             <BackIcon/>
                         </IconButton>
-                        <ValetudoMonochromeIcon sx={{mr: 1.5, fontSize: "1.6rem"}}/>
                         <Typography variant="h6" component="div" sx={{flexGrow: 1}}>
                             {pageTitle}
                         </Typography>
@@ -615,9 +614,10 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
             <AppBar position="fixed">
                 <Toolbar>
                     {toolbarContent}
-                    <div>
+                    <Box sx={{display: "flex", alignItems: "center", gap: 1.5}}>
                         <ValetudoEvents/>
-                    </div>
+                        <EuclidoMark width={34} height={34} role="img"/>
+                    </Box>
                 </Toolbar>
             </AppBar>
             <Toolbar/>

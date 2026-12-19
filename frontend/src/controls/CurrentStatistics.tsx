@@ -1,6 +1,6 @@
 import {useCurrentStatisticsQuery} from "../api";
 import {Box, CircularProgress, Grid2, Paper, Typography} from "@mui/material";
-import {Equalizer as StatisticsIcon} from "@mui/icons-material";
+import {BarChartOutlined as StatisticsIcon} from "@mui/icons-material";
 import React from "react";
 import {getFriendlyStatName, getHumanReadableStatValue} from "../utils";
 import ControlsCard from "./ControlsCard";
