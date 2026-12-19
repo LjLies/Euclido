@@ -38,7 +38,7 @@ const Attachments = (): React.ReactElement | null => {
                         {attachments.map(({ type, attached }) => {
                             return (
                                 <ToggleButton disabled selected={attached} key={type} value={type} fullWidth>
-                                    {type}
+                                    {type.charAt(0).toUpperCase() + type.slice(1)}
                                 </ToggleButton>
                             );
                         })}
