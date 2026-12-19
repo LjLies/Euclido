@@ -1,19 +1,20 @@
+// Softened, slightly desaturated tones that sit quietly next to Euclido's black-on-white interface
 export const lightPalette = {
-    red: "#DF5618",
-    yellow: "#F7C841",
-    green: "#7AC037",
-    teal: "#19A1A1",
-    purple: "#9966CC",
-    blue: "#0076FF",
-    lightBlue: "#52AEFF"
+    red: "#C95F3E",
+    yellow: "#DDB24E",
+    green: "#76A04E",
+    teal: "#3F948F",
+    purple: "#7F6AAE",
+    blue: "#56728F",
+    lightBlue: "#8DAAC6"
 };
 
 export const darkPalette = {
-    red: "#B24513",
-    yellow: "#C6A034",
-    green: "#629A2C",
-    teal: "#148181",
-    purple: "#7A52A3",
-    blue: "#005ECC",
-    lightBlue: "#3B86CC"
+    red: "#A24C32",
+    yellow: "#B08E3E",
+    green: "#5E803E",
+    teal: "#327672",
+    purple: "#65558B",
+    blue: "#455B72",
+    lightBlue: "#71889E"
 };
