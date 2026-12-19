@@ -5,7 +5,8 @@ import {alpha, PaletteMode, ThemeOptions} from "@mui/material";
  *
  * Everything here is driven by the palette below, so light and dark mode share one set of rules: surfaces are flat
  * and separated by hairlines instead of shadows, corners are nearly square, the primary colour is the ink colour
- * itself (black in light mode, off-white in dark mode), and selected or active controls are shown inverted.
+ * itself (black in light mode, off-white in dark mode). Selected toggles get a thin ink underline, and coloured
+ * action buttons are drawn as outlines.
  * The page sits a shade behind the cards in both modes. Text stays in sentence case, buttons included.
  */
 
@@ -188,8 +189,31 @@ export const createEuclidoThemeOptions = (mode: PaletteMode): ThemeOptions => {
                     disableElevation: true
                 },
                 styleOverrides: {
-                    root: {
-                        borderRadius: EUCLIDO_RADIUS
+                    root: ({ownerState, theme}) => {
+                        const color = ownerState.color;
+
+                        // Coloured solid buttons (such as Reset or Dismiss on events) are drawn as thin outlines
+                        if (
+                            ownerState.variant === "contained" &&
+                            (color === "warning" || color === "error" || color === "success" || color === "info")
+                        ) {
+                            const main = theme.palette[color].main;
+
+                            return {
+                                borderRadius: EUCLIDO_RADIUS,
+                                backgroundColor: "transparent",
+                                color: main,
+                                boxShadow: `inset 0 0 0 1px ${main}`,
+                                "&:hover": {
+                                    backgroundColor: alpha(main, 0.08),
+                                    boxShadow: `inset 0 0 0 1px ${main}`
+                                }
+                            };
+                        }
+
+                        return {
+                            borderRadius: EUCLIDO_RADIUS
+                        };
                     },
                     outlined: {
                         borderColor: c.hairlineStrong
@@ -199,6 +223,32 @@ export const createEuclidoThemeOptions = (mode: PaletteMode): ThemeOptions => {
             MuiButtonGroup: {
                 defaultProps: {
                     disableElevation: true
+                },
+                styleOverrides: {
+                    // Same thin outline as single coloured buttons, drawn once around the whole group
+                    root: ({ownerState, theme}) => {
+                        const color = ownerState.color;
+
+                        if (
+                            ownerState.variant === "contained" &&
+                            (color === "warning" || color === "error" || color === "success" || color === "info")
+                        ) {
+                            const main = theme.palette[color].main;
+
+                            return {
+                                boxShadow: `inset 0 0 0 1px ${main}`,
+                                "& .MuiButtonGroup-grouped": {
+                                    boxShadow: "none",
+                                    borderColor: alpha(main, 0.5)
+                                },
+                                "& .MuiButtonGroup-grouped:hover": {
+                                    boxShadow: "none"
+                                }
+                            };
+                        }
+
+                        return {};
+                    }
                 }
             },
             MuiToggleButton: {
@@ -207,9 +257,14 @@ export const createEuclidoThemeOptions = (mode: PaletteMode): ThemeOptions => {
                         borderColor: c.hairlineStrong,
                         letterSpacing: "0.02em",
                         textTransform: "none",
+                        // Selected is a faint tint with a thin ink line underneath, not a solid block
                         "&.Mui-selected, &.Mui-selected:hover": {
-                            backgroundColor: c.ink,
-                            color: c.paper
+                            backgroundColor: alpha(c.ink, 0.06),
+                            color: c.ink,
+                            boxShadow: `inset 0 -1.5px 0 ${c.ink}`
+                        },
+                        "&.Mui-selected.Mui-disabled": {
+                            color: c.inkSoft
                         }
                     }
                 }
