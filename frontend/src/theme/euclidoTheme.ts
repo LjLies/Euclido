@@ -6,6 +6,7 @@ import {alpha, PaletteMode, ThemeOptions} from "@mui/material";
  * Everything here is driven by the palette below, so light and dark mode share one set of rules: surfaces are flat
  * and separated by hairlines instead of shadows, corners are nearly square, the primary colour is the ink colour
  * itself (black in light mode, off-white in dark mode), and selected or active controls are shown inverted.
+ * The page sits a shade behind the cards in both modes. Text stays in sentence case, buttons included.
  */
 
 export const EUCLIDO_INK = {
@@ -13,7 +14,7 @@ export const EUCLIDO_INK = {
         ink: "#111111",
         inkSoft: "#5f5f5f",
         paper: "#ffffff",
-        page: "#ffffff",
+        page: "#f7f7f5",
         hairline: "rgba(17, 17, 17, 0.14)",
         hairlineStrong: "rgba(17, 17, 17, 0.32)",
     },
@@ -32,6 +33,7 @@ export const EUCLIDO_RADIUS = 2;
 export const createEuclidoThemeOptions = (mode: PaletteMode): ThemeOptions => {
     const c = EUCLIDO_INK[mode];
     const light = mode === "light";
+    const focusRing = {outline: `1.5px solid ${c.ink}`, outlineOffset: 2};
 
     return {
         shape: {
@@ -83,8 +85,17 @@ export const createEuclidoThemeOptions = (mode: PaletteMode): ThemeOptions => {
             h5: {fontWeight: 300, letterSpacing: "0.02em"},
             h6: {fontWeight: 400, letterSpacing: "0.04em"},
             subtitle1: {fontWeight: 400, letterSpacing: "0.02em"},
-            button: {fontWeight: 500, letterSpacing: "0.1em"},
-            overline: {fontWeight: 500, letterSpacing: "0.18em"}
+            button: {fontWeight: 500, letterSpacing: "0.02em", textTransform: "none"},
+            overline: {
+                // Status words arrive in lower or upper case; show them in sentence case
+                fontWeight: 500,
+                letterSpacing: "0.06em",
+                textTransform: "lowercase",
+                display: "inline-block",
+                "&::first-letter": {
+                    textTransform: "uppercase"
+                }
+            }
         },
         components: {
             MuiCssBaseline: {
@@ -93,6 +104,7 @@ export const createEuclidoThemeOptions = (mode: PaletteMode): ThemeOptions => {
                         scrollbarWidth: "thin",
                         scrollbarColor: `${c.hairlineStrong} transparent`
                     },
+                    ":focus-visible": focusRing,
                     "::selection": {
                         backgroundColor: c.ink,
                         color: c.paper
@@ -164,6 +176,13 @@ export const createEuclidoThemeOptions = (mode: PaletteMode): ThemeOptions => {
                     }
                 }
             },
+            MuiButtonBase: {
+                styleOverrides: {
+                    root: {
+                        "&.Mui-focusVisible": focusRing
+                    }
+                }
+            },
             MuiButton: {
                 defaultProps: {
                     disableElevation: true
@@ -186,7 +205,8 @@ export const createEuclidoThemeOptions = (mode: PaletteMode): ThemeOptions => {
                 styleOverrides: {
                     root: {
                         borderColor: c.hairlineStrong,
-                        letterSpacing: "0.1em",
+                        letterSpacing: "0.02em",
+                        textTransform: "none",
                         "&.Mui-selected, &.Mui-selected:hover": {
                             backgroundColor: c.ink,
                             color: c.paper
@@ -337,10 +357,9 @@ export const createEuclidoThemeOptions = (mode: PaletteMode): ThemeOptions => {
             MuiListSubheader: {
                 styleOverrides: {
                     root: {
-                        fontSize: "0.72rem",
+                        fontSize: "0.8rem",
                         fontWeight: 500,
-                        letterSpacing: "0.18em",
-                        textTransform: "uppercase",
+                        letterSpacing: "0.04em",
                         color: c.inkSoft
                     }
                 }
