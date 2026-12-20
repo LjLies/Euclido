@@ -9,20 +9,36 @@ export interface ValetudoEventRenderProps {
     interact(interaction: ValetudoEventInteraction): void;
 }
 
+const EVENT_ACTION_WIDTH = 88;
+
 const EventRow = styled("div")({
     flex: "1",
     display: "flex",
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    // Line the action up with the message text rather than with the timestamp above it
+    alignItems: "flex-end",
     overflow: "auto",
-    marginTop: 2,
-    marginBottom: 2,
+    paddingTop: 6,
+    paddingBottom: 6,
+
+    // Every action takes the same width, so the buttons of several events line up under one another
+    "& > .MuiButton-root, & > .MuiButtonGroup-root": {
+        width: EVENT_ACTION_WIDTH,
+        minWidth: EVENT_ACTION_WIDTH,
+        flexShrink: 0,
+    },
+    "& > .MuiButtonGroup-root > .MuiButton-root": {
+        flex: "1 1 0",
+        minWidth: 0,
+        paddingLeft: 0,
+        paddingRight: 0,
+    },
 });
 
 const EventTimestamp : FunctionComponent<{timestamp: number | string}> = ({timestamp}) => {
     return (
-        <Typography variant="caption" title={format8601Ish(new Date(timestamp))} style={{ cursor: "help" }}>
+        <Typography variant="caption" color="text.secondary" title={format8601Ish(new Date(timestamp))} style={{ cursor: "help", fontSize: "0.72rem" }}>
             {formatRelative(timestamp)}
         </Typography>
     );
