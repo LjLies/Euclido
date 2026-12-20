@@ -19,8 +19,9 @@ const EventRow = styled("div")({
     // Line the action up with the message text rather than with the timestamp above it
     alignItems: "flex-end",
     overflow: "auto",
-    paddingTop: 6,
-    paddingBottom: 6,
+    // Together with the margins of the outer dividers, this keeps the same space around every divider
+    paddingTop: 10,
+    paddingBottom: 10,
 
     // Every action takes the same width, so the buttons of several events line up under one another
     "& > .MuiButton-root, & > .MuiButtonGroup-root": {
