@@ -77,13 +77,13 @@ const ValetudoEvents = (): React.ReactElement => {
                     return eventDataRefetch();
                 }}
             >
-                <Divider style={{marginBottom: "10px"}}/>
+                <Divider/>
                 <div className={styles.eventContainer}>
                     <Stack>
                         {events}
                     </Stack>
                 </div>
-                <Divider style={{marginTop: "10px"}}/>
+                <Divider/>
                 <Button
                     style={{
                         marginLeft: "auto",

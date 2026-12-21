@@ -13,32 +13,18 @@ const EVENT_ACTION_WIDTH = 88;
 
 const EventRow = styled("div")({
     flex: "1",
-    // The timestamp sits on its own line, and the action is centred on the message alone
-    display: "grid",
-    gridTemplateColumns: "1fr auto",
-    columnGap: 8,
-    alignItems: "center",
+    // Timestamp, message and action stacked, with the action at the bottom right like in a small dialog
+    display: "flex",
+    flexDirection: "column",
     overflow: "auto",
-    // Together with the margins of the outer dividers, this keeps the same space around every divider
+    // Together with the outer dividers, this keeps the same space on both sides of every divider
     paddingTop: 10,
     paddingBottom: 10,
 
-    "& > .MuiStack-root": {
-        display: "contents",
-    },
-    "& > .MuiStack-root > :first-child": {
-        gridColumn: 1,
-        gridRow: 1,
-    },
-    "& > .MuiStack-root > :not(:first-child)": {
-        gridColumn: 1,
-        gridRow: 2,
-    },
-
     // Every action takes the same width, so the buttons of several events line up under one another
     "& > .MuiButton-root, & > .MuiButtonGroup-root": {
-        gridColumn: 2,
-        gridRow: 2,
+        alignSelf: "flex-end",
+        marginTop: 6,
         width: EVENT_ACTION_WIDTH,
         minWidth: EVENT_ACTION_WIDTH,
     },
