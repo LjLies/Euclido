@@ -119,8 +119,7 @@ This capability enables you to reset the current map.
 
 This capability enables you to join and split detected segments.
 
-If you're new to Valetudo, you might be referring to Segments as Rooms. It's the same thing.
-I just didn't like the term room, because they don't necessarily have to actually be rooms.
+Segments are often called rooms. A segment doesn't have to match an actual room.
 
 ## MapSegmentRenameCapability
 
@@ -131,8 +130,7 @@ distinguish them.
 
 This capability enables you to clean detected segments.
 
-If you're new to Valetudo, you might be referring to Segments as Rooms. It's the same thing.
-I just didn't like the term room, because they don't necessarily have to actually be rooms.
+Segments are often called rooms. A segment doesn't have to match an actual room.
 
 ## MapSnapshotCapability
 

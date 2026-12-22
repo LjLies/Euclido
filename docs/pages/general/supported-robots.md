@@ -8,56 +8,12 @@ order: 10
 
 If you're interested in hardware specifics, teardowns and more, check out Dennis Giese's [Vacuum Robot Overview](https://robotinfo.dev/).
 
-Please note that this list is exhaustive. These are the supported robots.<br/>
-Robots not on this list are not supported by Valetudo. If your robot is not on this list, it is not supported.
+This is the full list of supported robots. Robots that aren't on it are not supported.
 
-Unless noted otherwise, these robots were all tested by me personally to ensure that:
-- They work properly with Valetudo
-- The way to get them to work with Valetudo is well documented
-- I have an Idea how the thing works, how rooting works and what to do when things don't work
+Each robot needs a way to root it and code written for its firmware, so a similar model from the same vendor
+doesn't necessarily work.
 
-Being _supported_ means meeting these criteria. Only by fulfilling these conditions can a robot be deemed supported.
-
-If you have questions regarding robots that are **not part of this exhaustive list**, check out the webform at [requests.valetudo.cloud](https://requests.valetudo.cloud).
-
-## Robots that aren't supported
-
-While Valetudo tries its best to be generic and reuse code wherever possible, since it is not a custom firmware,
-the backend is basically a few huge chunks of code that are very specific to the respective vendor firmware and cloud architecture they try to emulate.
-
-Supporting any new vendors is thus quite a large task because not only requires it to write large parts of the backend
-again from scratch but also do the reverse engineering of data formats, authentication, communication and various functionality
-with no documentation from the vendor available.
-
-It's a time-consuming process that mostly involves random chance and that can only start once security vulnerabilities
-leading to system administrator level access on the hardware in question has been found. A similar reverse-engineering process
-without any documentation that is also quite time-consuming and mostly involves random chance.
-
-<br/>
-
-Valetudo only runs on the supported robots because security researcher [Dennis Giese](https://dontvacuum.me) found ways
-to root them.
-
-Rooting in this context means taking these locked-down IoT devices, finding and exploiting security flaws in their design
-and gaining permanent system administrator level access to them to allow for running additional custom software such as Valetudo
-and modifying the system to make the unclouding possible.
-
-These security flaws are all 0days of which we sometimes need multiple to achieve the rooting.<br/>
-They're also specific to one specific vendor's implementation of something on one specific piece of hardware.
-
-With a public root release, these get burned and usually quickly fixed by the vendors, making finding a working exploit chain
-for newer models after the release harder or sometimes even impossible.
-
-<br/>
-
-Therefore, please refrain from asking if something that isn't on this list is supported.<br/>
-Please do not ask if someone "tried" it. Please do not state that you would like it if something would be supported.
-
-Without explicitly mentioning this, readers often expect that something not being supported just means that
-no one has tried it yet, which is more akin to how e.g. running GNU+Linux on some random laptop works.
-
-Thank you for your understanding
-
+Rooting these robots is possible thanks to the work of [Dennis Giese](https://dontvacuum.me).
 
 <!-- toc -->
 
@@ -199,7 +155,7 @@ There is no reset button on this robot. Instead, press and hold the two buttons 
 
 The Vacuum-Mop P is using the Viomi cloud stack but is actually made by 3irobotix.<br/>
 There are three robots with different IDs under this name, and they're all 3irobotix CRL-200S inside.<br/>
-It's very confusing. If unsure, please ask us first.
+If unsure, check the ID of your robot before you continue.
 
 These are sold under the names:
 - Mi Robot Vacuum-Mop P
@@ -830,9 +786,7 @@ The serial number should start with either `R2582` or `R2525`.
 #### Comments
 
 **Important Note:**<br/>
-The public root for this robot has just been released.<br/>
-This makes it not unlikely that we've missed something or that there might be yet unanticipated issues.<br/>
-You have been warned
+The public root for this robot is recent, so there may be issues that aren't known yet.
 
 Rooting is relatively easy. Usage of [the Dreame Breakout PCB](https://github.com/Hypfer/valetudo-dreameadapter) is highly recommended.
 
@@ -885,9 +839,7 @@ The serial number should start with `R9540`.
 #### Comments
 
 **Important Note:**<br/>
-The public root for this robot has just been released.<br/>
-This makes it not unlikely that we've missed something or that there might be yet unanticipated issues.<br/>
-You have been warned
+The public root for this robot is recent, so there may be issues that aren't known yet.
 
 Rooting is relatively easy. Usage of [the Dreame Breakout PCB](https://github.com/Hypfer/valetudo-dreameadapter) is highly recommended.
 
@@ -965,7 +917,7 @@ The Roborock S6 is sold as:
 #### Comments
 
 **Important Note:**<br/>
-I do not own this robot. There can be unknown issues with equally unknown solutions.<br/>
+This robot is less tested than others and can have unknown issues.<br/>
 Not everything might work. The available firmware might be outdated. The experience might be subpar.
 
 Rooting requires full disassembly.
@@ -989,7 +941,7 @@ The Roborock S6 Pure is sold as:
 #### Comments
 
 **Important Note:**<br/>
-I do not own this robot. There can be unknown issues with equally unknown solutions.<br/>
+This robot is less tested than others and can have unknown issues.<br/>
 Not everything might work. The available firmware might be outdated. The experience might be subpar.
 
 Rooting requires full disassembly.
@@ -1012,7 +964,7 @@ The Roborock S4 is sold as:
 #### Comments
 
 **Important Note:**<br/>
-I do not own this robot. There can be unknown issues with equally unknown solutions.<br/>
+This robot is less tested than others and can have unknown issues.<br/>
 Not everything might work. The available firmware might be outdated. The experience might be subpar.
 
 Rooting requires full disassembly.
@@ -1035,7 +987,7 @@ The Roborock S4 Max is sold as:
 #### Comments
 
 **Important Note:**<br/>
-I do not own this robot. There can be unknown issues with equally unknown solutions.<br/>
+This robot is less tested than others and can have unknown issues.<br/>
 Not everything might work. The available firmware might be outdated. The experience might be subpar.
 
 Rooting requires full disassembly.
@@ -1427,8 +1379,7 @@ It might be required to remove the battery but that can be done without touching
 
 ## IKOHS
 
-I don't even know what this brand is. It doesn't seem to be around anymore?<br/>
-When it was around though, it of course released a branded CRL-200S.
+This brand sold a CRL-200S under its own name.
 
 ### IKOHS Netbot LS22
 

@@ -13,11 +13,8 @@ If you've used any vendor apps before, make sure to do a full factory-reset befo
 
 
 {% alert "note" %}
-Valetudo will **never** require you to use any vendor app.<br/>
-In fact, using it will potentially interfere with your ability to install and use Valetudo.
-
-If you should ever while following the documentation come to the conclusion that you have to use the vendor app to solve some perceived roadblock:<br/>
-No. You don't. There is no roadblock.
+The vendor app is not needed at any point.<br/>
+Using it can interfere with the installation.
 {% endalert %}
 
 <div class="section-box">

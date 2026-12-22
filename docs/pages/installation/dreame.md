@@ -49,8 +49,7 @@ just _highly recommended_ to avoid people breaking the connector by jamming in 2
 <br/>
 <img src="../img/dreame_debug_connector_pinout.png" width="700" height="479"/>
 <p>
-If you <strong>don't</strong> know what you're doing and start bothering the support chat with questions on what to do with this pinout,
-I will send you pictures of sad kittens. You have been warned.
+Only use this if you have experience with this kind of hardware. A wrong connection can damage the robot.
 </p>
 </details>
 
@@ -300,8 +299,7 @@ You should _really_ be using the PCB.
 <br/>
 <img src="../img/dreame_debug_connector_pinout.png" width="700" height="479"/>
 <p>
-If you <strong>don't</strong> know what you're doing and start bothering the support chat with questions on what to do with this pinout,
-I will send you pictures of sad kittens. You have been warned.
+Only use this if you have experience with this kind of hardware. A wrong connection can damage the robot.
 </p>
 </details>
 

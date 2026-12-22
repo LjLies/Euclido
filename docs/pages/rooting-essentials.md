@@ -13,11 +13,7 @@ To find the correct rooting instructions for your specific model of robot, check
 
 ### Skills
 
-Rooting robots is an advanced topic the same way working on a car, your electrical installation or any complex machinery is.
-All these things require prior knowledge before attempting to do them or else they may fail catastrophically killing you and/or other people in the process.
-
-While messing up the robot root procedure likely won't harm you, it may still cause a **permanently bricked robot** or
-at least annoy the people supporting other Valetudo users in their free time.
+Rooting is an advanced topic, and a mistake can **permanently brick the robot**.
 
 Thus, to safely root your robot and install Valetudo, you will need prior knowledge in:
 - GNU+Linux-based operating systems
@@ -25,29 +21,14 @@ Thus, to safely root your robot and install Valetudo, you will need prior knowle
 - an understanding of how networks work, what an IP address is, what a webserver is, etc.
 - and more.
 
-If you don't know these and don't want to research them yourself, consider asking a friend, relative, colleague or your
-nearest computer repair shop for help as teaching these basics is beyond the scope of the Valetudo docs.
-
-It's also not feasible to explain every piece of knowledge required in the Valetudo docs, since different people
-might start with different knowledge and therefore would require different information.
-We can't mirror half of Wikipedia here.
-
+If you don't know these, ask someone with experience for help. The guides don't cover the basics.
 
 ### Software
 
-Valetudo rooting instructions are written in a way that just works™ **if** you recreate the setup used for determining them.
-Because of that, I try to use **Debian** on **x86** for everything (as opposed to e.g. Windows on Itanium), as Debian is literally free as both freedom and free beer and there is probably no place on earth where you can't get an x86 machine.
-
-You don't necessarily have to install it. Booting from a live USB/DVD will usually be sufficient.
-You can also use any other linux distribution, however, support will only be provided for the exact setup I have personally tested.
-
-Generally speaking, if you plan on doing any sort of hardware hacking whatsoever, you should own some kind of x86 machine that has been made somewhere in the last 20 years.
-If you can afford apple silicon, you can also afford a used 50€ Thinkpad from 2012. You also will absolutely have some drawer space for it.
+The rooting instructions were written and tested with **Debian** on an **x86** computer. Booting it from a live USB drive is usually enough.
+Other Linux distributions can work too, but the guides aren't tested with them.
 
 ## General high-level notes on rooting
-
-Because understanding what you're doing and why you're doing it is desirable in a world full of overly complex black boxes
-that almost no one even bothers to understand (e.g. k8s), here's a short overview on how vacuum robot rooting works.
 
 While the exact procedures vary greatly based on the device in question, the general ideas behind the different rooting methods is always the same.
 

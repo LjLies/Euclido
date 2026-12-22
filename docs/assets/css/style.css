@@ -416,37 +416,6 @@ summary {
     font-weight: 500;
 }
 
-.error-page {
-    margin: 7% auto 0;
-    max-width: 390px;
-    min-height: 180px;
-    padding: 30px 205px 15px 0;
-    background: url("/img/404-robot.png") no-repeat right center;
-    background-size: 200px auto;
-}
-
-.error-logo svg {
-    width: 170px;
-    height: 54px;
-}
-
-.error-page p {
-    margin: 11px 0 22px;
-    overflow: hidden;
-}
-
-.error-page ins {
-    color: #777;
-    text-decoration: none;
-}
-
-@media screen and (max-width: 772px) {
-    .error-page {
-        background: none;
-        padding-right: 0;
-    }
-}
-
 @media screen and (max-width: 599px) {
     body {
         padding: 0;

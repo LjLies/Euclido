@@ -6,21 +6,13 @@ order: 8
 
 # Getting Started
 
-This page shall help you start using Valetudo. Make sure that you've read the [newcomer guide](/pages/general/newcomer-guide/).
-If you haven't done that already please do so and then come back here.
-
-Please read the [Why Valetudo?](/pages/general/why-valetudo/) and [Why not Valetudo?](/pages/general/why-not-valetudo/)
-pages before continuing with this guide.
+This page explains how to get from a supported robot to a working Euclido installation.
 
 <!-- toc -->
 
 ## Choosing a robot
 
-First, you'll need to acquire a supported robot. There are many ways to do that, but usually they involve you paying money.
-To not waste all that hard-earned money, please make sure to thoroughly read the [buying supported robots](/pages/general/buying-supported-robots/)
-docs page.
-
-Please refrain from buying any random robot just to then ask how we can make Valetudo on that thing happen.
+You need a robot from the [supported robots](/pages/general/supported-robots/) list. Other models don't work.
 
 ## Installing Valetudo
 
