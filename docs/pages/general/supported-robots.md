@@ -795,7 +795,7 @@ which is an action that requires destruction of warranty seals.
 
 If the Wi-Fi access point doesn't come up after rooting, even after pressing and holding the two buttons until the robot speaks:
 
-1. Enter fastboot again as described in the rooting instructions, but don't flash anything. Run `fastboot reboot` right away.
+1. Enter fastboot again as described in the rooting instructions, but don't flash anything. Reboot right away with the helper from the package: `./valetudo-helper-felroot-amd64 reboot`
 2. The access point should now start. Turn the robot off and on again and check that it still does. If so, nothing else is needed.
 
 If it stops working again after a restart, part of the boot chain is older than the installed firmware and doesn't switch on the Wi-Fi module.
@@ -809,7 +809,7 @@ This can permanently brick the robot. The file is specific to the robot model. O
 that was made for this exact model. If your package doesn't contain it, stop here and don't use a file from another source.
 
 1. In the FEL package used for the initial rooting, look for a file named `.IGNOREME_toc0.bin` and rename it: `mv .IGNOREME_toc0.bin toc0.bin`
-2. Enter fastboot and run `fastboot reboot` again, so that the access point starts.
+2. Enter fastboot and reboot with the helper again, so that the access point starts.
 3. Connect to it and copy the file to `/tmp` on the robot, for example with `scp -O` or the [valetudo-helper-httpbridge](https://github.com/Hypfer/valetudo-helper-httpbridge).
 4. Compare the checksums of the file on the robot and on your computer. Continue only if they match.
 5. On the robot, run `ota-burnboot0 /tmp/toc0.bin`.
@@ -823,7 +823,12 @@ that was made for this exact model. If your package doesn't contain it, stop her
 
 #### Rooting instructions
 
-- [Fastboot](/pages/installation/dreame/#fastboot)
+The Dustbuilder doesn't offer firmware for this robot. It needs a package from the [Dustfab](https://fab.valetudo.cloud/),
+which has its own rooting steps:
+
+- [Fastboot guide in the Valetudo docs](https://valetudo.cloud/pages/installation/dreame/#fastboot)
+
+Follow only that guide for this robot. Don't combine it with the Fastboot steps in these docs, which are for Dustbuilder packages.
 
 ### Z60 Ultra Roller
 
@@ -848,7 +853,7 @@ which is an action that requires destruction of warranty seals.
 
 If the Wi-Fi access point doesn't come up after rooting, even after pressing and holding the two buttons until the robot speaks:
 
-1. Enter fastboot again as described in the rooting instructions, but don't flash anything. Run `fastboot reboot` right away.
+1. Enter fastboot again as described in the rooting instructions, but don't flash anything. Reboot right away with the helper from the package: `./valetudo-helper-felroot-amd64 reboot`
 2. The access point should now start. Turn the robot off and on again and check that it still does. If so, nothing else is needed.
 
 If it stops working again after a restart, part of the boot chain is older than the installed firmware and doesn't switch on the Wi-Fi module.
@@ -862,7 +867,7 @@ This can permanently brick the robot. The file is specific to the robot model. O
 that was made for this exact model. If your package doesn't contain it, stop here and don't use a file from another source.
 
 1. In the FEL package used for the initial rooting, look for a file named `.IGNOREME_toc0.bin` and rename it: `mv .IGNOREME_toc0.bin toc0.bin`
-2. Enter fastboot and run `fastboot reboot` again, so that the access point starts.
+2. Enter fastboot and reboot with the helper again, so that the access point starts.
 3. Connect to it and copy the file to `/tmp` on the robot, for example with `scp -O` or the [valetudo-helper-httpbridge](https://github.com/Hypfer/valetudo-helper-httpbridge).
 4. Compare the checksums of the file on the robot and on your computer. Continue only if they match.
 5. On the robot, run `ota-burnboot0 /tmp/toc0.bin`.
@@ -876,7 +881,12 @@ that was made for this exact model. If your package doesn't contain it, stop her
 
 #### Rooting instructions
 
-- [Fastboot](/pages/installation/dreame/#fastboot)
+The Dustbuilder doesn't offer firmware for this robot. It needs a package from the [Dustfab](https://fab.valetudo.cloud/),
+which has its own rooting steps:
+
+- [Fastboot guide in the Valetudo docs](https://valetudo.cloud/pages/installation/dreame/#fastboot)
+
+Follow only that guide for this robot. Don't combine it with the Fastboot steps in these docs, which are for Dustbuilder packages.
 
 
 

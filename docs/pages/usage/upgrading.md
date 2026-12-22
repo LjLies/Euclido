@@ -3,11 +3,11 @@ title: Upgrading
 category: Usage
 order: 11
 ---
-# Upgrading Valetudo
+# Upgrading
 
-If you're using Valetudo 2021.11.0 or later, you should be able to use its integrated updater functionality.
+Euclido updates itself with its integrated updater. To change from Valetudo to Euclido, see [switching to Euclido](/pages/general/getting-started/#switching-to-euclido).
 
-Below are manual upgrading instructions for older versions:
+Below are manual upgrading instructions for old Valetudo versions without an updater:
 
 ## Upgrading Roborock Vacuums
 

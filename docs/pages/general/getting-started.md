@@ -14,7 +14,9 @@ This page explains how to get from a supported robot to a working Euclido instal
 
 You need a robot from the [supported robots](/pages/general/supported-robots/) list. Other models don't work.
 
-## Installing Euclido
+## Rooting the robot and installing Valetudo
+
+Euclido has no installation images of its own. The rooting guides install Valetudo first, and you then [switch to Euclido](#switching-to-euclido).
 
 After you've acquired your supported vacuum robot, the next step is to do a simple test run **before** you void
 your warranty. Usually it's possible to simply use the buttons on the robot to start a cleanup. No need to use an official app.
@@ -34,7 +36,7 @@ now start following the rooting instructions for your [supported robot](/pages/g
 
 ## Joining Wifi
 
-With your robot rooted and Euclido installed, the next step is to join your robot to your Wi-Fi network
+With your robot rooted and Valetudo installed, the next step is to join your robot to your Wi-Fi network
 so that you can interact with it.
 
 Simply connect to the Wi-Fi AP of your now rooted robot and open its IP in your browser:
@@ -56,6 +58,21 @@ The robot may also have come with a manual by the vendor, which might contain gu
 
 On recent versions of Android, don't forget to disable mobile data and click through about seven nagscreens as otherwise the OS will not route
 any traffic to the Wi-Fi AP as it doesn't provide any internet connectivity.
+
+## Switching to Euclido
+
+Once Valetudo works, replace its program file on the robot with Euclido's:
+
+1. Look up the `Valetudo Binary` of your robot on the [supported robots](/pages/general/supported-robots/) page.
+   Euclido's files have the same names, for example `valetudo-aarch64`.
+2. Download the matching file from [Euclido's releases](https://github.com/LjLies/Euclido/releases).
+3. Connect to the robot with SSH and find where Valetudo is installed. It is usually `/data/valetudo` on Dreame,
+   `/mnt/data/valetudo` on Roborock and `/userdata/valetudo` on Midea robots.
+4. Make a backup copy of that file on your computer, then stop Valetudo with `killall valetudo`.
+5. Put Euclido's file in its place, with the same name (`valetudo`), and run `chmod +x` on it.
+6. Run `reboot`.
+
+Your settings are kept. After this, Euclido's own updater installs new versions.
 
 ## Using Euclido
 
