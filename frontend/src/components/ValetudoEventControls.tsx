@@ -13,18 +13,23 @@ const EVENT_ACTION_WIDTH = 88;
 
 const EventRow = styled("div")({
     flex: "1",
-    // Timestamp, message and action stacked, with the action at the bottom right like in a small dialog
-    display: "flex",
-    flexDirection: "column",
+    // Timestamp above the message, and the action beside them, resting on the bottom edge of the event
+    display: "grid",
+    gridTemplateColumns: "1fr auto",
+    columnGap: 12,
     overflow: "auto",
     // Together with the outer dividers, this keeps the same space on both sides of every divider
     paddingTop: 10,
     paddingBottom: 10,
 
+    "& > .MuiStack-root": {
+        gridColumn: 1,
+    },
+
     // Every action takes the same width, so the buttons of several events line up under one another
     "& > .MuiButton-root, & > .MuiButtonGroup-root": {
-        alignSelf: "flex-end",
-        marginTop: 6,
+        gridColumn: 2,
+        alignSelf: "end",
         width: EVENT_ACTION_WIDTH,
         minWidth: EVENT_ACTION_WIDTH,
     },
