@@ -66,8 +66,13 @@ Once Valetudo works, replace its program file on the robot with Euclido's:
 1. Look up the `Valetudo Binary` of your robot on the [supported robots](/pages/general/supported-robots/) page.
    Euclido's files have the same names, for example `valetudo-aarch64`.
 2. Download the matching file from [Euclido's releases](https://github.com/LjLies/Euclido/releases).
-3. Connect to the robot with SSH and find where Valetudo is installed. It is usually `/data/valetudo` on Dreame,
-   `/mnt/data/valetudo` on Roborock and `/userdata/valetudo` on Midea robots.
+3. Connect to the robot with SSH and find where Valetudo is installed. The usual places are:
+   - Dreame: `/data/valetudo`
+   - Roborock: `/usr/local/bin/valetudo` if it came with the firmware image, as on the S5, or `/mnt/data/valetudo`
+     if it was copied to the robot separately, as in the FEL guide
+   - Midea: `/userdata/valetudo`
+
+   If it isn't there, `ps | grep valetudo` shows the path of the running program.
 4. Make a backup copy of that file on your computer, then stop Valetudo with `killall valetudo`.
 5. Put Euclido's file in its place, with the same name (`valetudo`), and run `chmod +x` on it.
 6. Run `reboot`.
