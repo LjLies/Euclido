@@ -369,6 +369,13 @@ The serial number should start with `P2029`.
 Rooting is pretty easy, only requiring a 3.3v USB UART Adapter, [the Dreame Breakout PCB](https://github.com/Hypfer/valetudo-dreameadapter) and almost no disassembly.
 All warranty seals stay intact.
 
+**Note:**<br/>
+Replacement PCBs for this robot aren't rootable. If it was RMA'd in the past, do not attempt to root it.
+That will permanently brick it.
+
+Do not try to find out the new SN of the new PCB.
+It will not work.
+
 #### Details
 
 **Valetudo Binary**: `aarch64`
@@ -392,6 +399,13 @@ The serial number should start with `P2028`.
 
 Rooting is pretty easy, only requiring a 3.3v USB UART Adapter, [the Dreame Breakout PCB](https://github.com/Hypfer/valetudo-dreameadapter) and almost no disassembly.
 All warranty seals stay intact.
+
+**Note:**<br/>
+Replacement PCBs for this robot aren't rootable. If it was RMA'd in the past, do not attempt to root it.
+That will permanently brick it.
+
+Do not try to find out the new SN of the new PCB.
+It will not work.
 
 #### Details
 
@@ -562,18 +576,6 @@ If the rooted robot does not want to stay connected to your Wi-Fi network, try t
 
 After that, you will have to reconfigure Wi-Fi using Valetudo.
 
-
-If Valetudo doesn't want to auto-detect the robot, and it was made around 08/2025 or later, Dreame might've switched to negative
-deviceIds, which are unexpected for miio. To solve that:
-
-1. Check `/mnt/private/ULI/factory/did.txt`. Is it a negative number? If not, this is not your problem
-2. `mount -o remount,rw /mnt/private`
-3. ! BACKUP ! the original did. `cp /mnt/private/ULI/factory/did.txt /mnt/private/ULI/factory/did_orig.txt && sync`
-4. Edit the file and make the did a positive number. `nano /mnt/private/ULI/factory/did.txt`, and save
-5. `rm /data/config/miio/device.conf`. It will be regenerated on next boot
-6. `reboot`
-7. Ensure that Valetudo has now auto-detected the correct implementation and can talk to the robot via the miio stack
-
 #### Details
 
 **Valetudo Binary**: `aarch64`
@@ -665,18 +667,6 @@ If the rooted robot does not want to stay connected to your Wi-Fi network, try t
 
 After that, you will have to reconfigure Wi-Fi using Valetudo.
 
-
-If Valetudo doesn't want to auto-detect the robot, and it was made around 08/2025 or later, Dreame might've switched to negative
-deviceIds, which are unexpected for miio. To solve that:
-
-1. Check `/mnt/private/ULI/factory/did.txt`. Is it a negative number? If not, this is not your problem
-2. `mount -o remount,rw /mnt/private`
-3. ! BACKUP ! the original did. `cp /mnt/private/ULI/factory/did.txt /mnt/private/ULI/factory/did_orig.txt && sync`
-4. Edit the file and make the did a positive number. `nano /mnt/private/ULI/factory/did.txt`, and save
-5. `rm /data/config/miio/device.conf`. It will be regenerated on next boot
-6. `reboot`
-7. Ensure that Valetudo has now auto-detected the correct implementation and can talk to the robot via the miio stack
-
 #### Details
 
 **Valetudo Binary**: `aarch64`
@@ -706,18 +696,6 @@ If the rooted robot does not want to stay connected to your Wi-Fi network, try t
 
 After that, you will have to reconfigure Wi-Fi using Valetudo.
 
-
-If Valetudo doesn't want to auto-detect the robot, and it was made around 08/2025 or later, Dreame might've switched to negative
-deviceIds, which are unexpected for miio. To solve that:
-
-1. Check `/mnt/private/ULI/factory/did.txt`. Is it a negative number? If not, this is not your problem
-2. `mount -o remount,rw /mnt/private`
-3. ! BACKUP ! the original did. `cp /mnt/private/ULI/factory/did.txt /mnt/private/ULI/factory/did_orig.txt && sync`
-4. Edit the file and make the did a positive number. `nano /mnt/private/ULI/factory/did.txt`, and save
-5. `rm /data/config/miio/device.conf`. It will be regenerated on next boot
-6. `reboot`
-7. Ensure that Valetudo has now auto-detected the correct implementation and can talk to the robot via the miio stack
-
 #### Details
 
 **Valetudo Binary**: `aarch64`
@@ -745,18 +723,6 @@ If the rooted robot does not want to stay connected to your Wi-Fi network, try t
 `rm -f /data/config/miio/wifi.conf /data/config/wifi/wpa_supplicant.conf /var/run/wpa_supplicant.conf; dreame_release.na -c 9 -i ap_info -m " "; reboot`
 
 After that, you will have to reconfigure Wi-Fi using Valetudo.
-
-
-If Valetudo doesn't want to auto-detect the robot, and it was made around 08/2025 or later, Dreame might've switched to negative
-deviceIds, which are unexpected for miio. To solve that:
-
-1. Check `/mnt/private/ULI/factory/did.txt`. Is it a negative number? If not, this is not your problem
-2. `mount -o remount,rw /mnt/private`
-3. ! BACKUP ! the original did. `cp /mnt/private/ULI/factory/did.txt /mnt/private/ULI/factory/did_orig.txt && sync`
-4. Edit the file and make the did a positive number. `nano /mnt/private/ULI/factory/did.txt`, and save
-5. `rm /data/config/miio/device.conf`. It will be regenerated on next boot
-6. `reboot`
-7. Ensure that Valetudo has now auto-detected the correct implementation and can talk to the robot via the miio stack
 
 #### Details
 
@@ -873,6 +839,29 @@ Rooting is relatively easy. Usage of [the Dreame Breakout PCB](https://github.co
 Note that these newer robots are less forgiving than older ones. If you mess up during the rooting procedure, recovery requires pulling the battery,
 which is an action that requires destruction of warranty seals.
 
+If the Wi-Fi access point doesn't come up after rooting, even after pressing and holding the two buttons until the robot speaks:
+
+1. Enter fastboot again as described in the rooting instructions, but don't flash anything. Run `fastboot reboot` right away.
+2. The access point should now start. Turn the robot off and on again and check that it still does. If so, nothing else is needed.
+
+If it stops working again after a restart, part of the boot chain is older than the installed firmware and doesn't switch on the Wi-Fi module.
+This can happen when the robot had an old firmware when it was rooted. The rooting procedure doesn't update that part, so it has to be done separately:
+
+<details>
+<summary>Update the boot component (toc0)</summary>
+
+**Warning:**<br/>
+This can permanently brick the robot. The file is specific to the robot model. Only use the one from the FEL package
+that was made for this exact model. If your package doesn't contain it, stop here and don't use a file from another source.
+
+1. In the FEL package used for the initial rooting, look for a file named `.IGNOREME_toc0.bin` and rename it: `mv .IGNOREME_toc0.bin toc0.bin`
+2. Enter fastboot and run `fastboot reboot` again, so that the access point starts.
+3. Connect to it and copy the file to `/tmp` on the robot, for example with `scp -O` or the [valetudo-helper-httpbridge](https://github.com/Hypfer/valetudo-helper-httpbridge).
+4. Compare the checksums of the file on the robot and on your computer. Continue only if they match.
+5. On the robot, run `ota-burnboot0 /tmp/toc0.bin`.
+6. If there were no errors, run `reboot`.
+</details>
+
 #### Details
 
 **Valetudo Binary**: `aarch64`
@@ -904,6 +893,29 @@ Rooting is relatively easy. Usage of [the Dreame Breakout PCB](https://github.co
 
 Note that these newer robots are less forgiving than older ones. If you mess up during the rooting procedure, recovery requires pulling the battery,
 which is an action that requires destruction of warranty seals.
+
+If the Wi-Fi access point doesn't come up after rooting, even after pressing and holding the two buttons until the robot speaks:
+
+1. Enter fastboot again as described in the rooting instructions, but don't flash anything. Run `fastboot reboot` right away.
+2. The access point should now start. Turn the robot off and on again and check that it still does. If so, nothing else is needed.
+
+If it stops working again after a restart, part of the boot chain is older than the installed firmware and doesn't switch on the Wi-Fi module.
+This can happen when the robot had an old firmware when it was rooted. The rooting procedure doesn't update that part, so it has to be done separately:
+
+<details>
+<summary>Update the boot component (toc0)</summary>
+
+**Warning:**<br/>
+This can permanently brick the robot. The file is specific to the robot model. Only use the one from the FEL package
+that was made for this exact model. If your package doesn't contain it, stop here and don't use a file from another source.
+
+1. In the FEL package used for the initial rooting, look for a file named `.IGNOREME_toc0.bin` and rename it: `mv .IGNOREME_toc0.bin toc0.bin`
+2. Enter fastboot and run `fastboot reboot` again, so that the access point starts.
+3. Connect to it and copy the file to `/tmp` on the robot, for example with `scp -O` or the [valetudo-helper-httpbridge](https://github.com/Hypfer/valetudo-helper-httpbridge).
+4. Compare the checksums of the file on the robot and on your computer. Continue only if they match.
+5. On the robot, run `ota-burnboot0 /tmp/toc0.bin`.
+6. If there were no errors, run `reboot`.
+</details>
 
 #### Details
 
