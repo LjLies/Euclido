@@ -9,20 +9,41 @@ export interface ValetudoEventRenderProps {
     interact(interaction: ValetudoEventInteraction): void;
 }
 
+const EVENT_ACTION_WIDTH = 88;
+
 const EventRow = styled("div")({
     flex: "1",
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    // Timestamp above the message, and the action beside them, resting on the bottom edge of the event
+    display: "grid",
+    gridTemplateColumns: "1fr auto",
+    columnGap: 12,
     overflow: "auto",
-    marginTop: 2,
-    marginBottom: 2,
+    // Together with the outer dividers, this keeps the same space on both sides of every divider
+    paddingTop: 10,
+    paddingBottom: 10,
+
+    "& > .MuiStack-root": {
+        gridColumn: 1,
+    },
+
+    // Every action takes the same width, so the buttons of several events line up under one another
+    "& > .MuiButton-root, & > .MuiButtonGroup-root": {
+        gridColumn: 2,
+        alignSelf: "end",
+        width: EVENT_ACTION_WIDTH,
+        minWidth: EVENT_ACTION_WIDTH,
+    },
+    "& > .MuiButtonGroup-root > .MuiButton-root": {
+        flex: "1 1 0",
+        minWidth: 0,
+        paddingLeft: 0,
+        paddingRight: 0,
+    },
 });
 
 const EventTimestamp : FunctionComponent<{timestamp: number | string}> = ({timestamp}) => {
     return (
-        <Typography variant="caption" title={format8601Ish(new Date(timestamp))} style={{ cursor: "help" }}>
+        <Typography variant="caption" color="text.secondary" title={format8601Ish(new Date(timestamp))} style={{ cursor: "help", fontSize: "0.72rem" }}>
             {formatRelative(timestamp)}
         </Typography>
     );
