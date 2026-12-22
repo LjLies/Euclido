@@ -7,7 +7,7 @@ order: 20
 # MQTT integration
 
 To make your robot talk to your MQTT broker and integrate with home automation software, such as but not limited to
-Home Assistant, openHAB and Node-RED, configure MQTT via Valetudo's web interface (Connectivity → MQTT connectivity).
+Home Assistant, openHAB and Node-RED, configure MQTT via Euclido's web interface (Connectivity → MQTT connectivity).
 On this page you can also find the exact topic to which to send commands to or from.
 
 ## Autodiscovery
@@ -18,7 +18,7 @@ platform:
 - [Home Assistant](/pages/integrations/home-assistant-integration)
 
 Other home automation software that follows the [Homie convention](https://homieiot.github.io/) should also be able to
-automatically discover your Valetudo instance.
+automatically discover your Euclido instance.
 
 <div style="text-align: center;">
     <a href="https://homieiot.github.io" rel="noopener" target="_blank">
@@ -111,7 +111,7 @@ settings page.
        - [Robot Error (`error`)](#roboterrorerror)
        - [Status (`status`)](#statusstatus)
        - [Status flag (`flag`)](#statusflagflag)
-   - [Valetudo Events](#valetudoevents)
+   - [Euclido Events](#valetudoevents)
      - [Events (`valetudo_events`)](#eventsvaletudoevents)
      - [Interact with Events (`valetudo_events/interact`)](#interactwitheventsvaletudoeventsinteract)
 
@@ -220,7 +220,7 @@ Home Assistant components controlled by this property:
 
 *Node, capability: [CarpetModeControlCapability](/pages/usage/capabilities-overview/#carpetmodecontrolcapability)*
 
-**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Valetudo configuration.
+**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Euclido configuration.
 
 ##### Carpet Mode (`enabled`)
 
@@ -248,7 +248,7 @@ Home Assistant components controlled by this property:
 
 *Node, capability: [CarpetSensorModeControlCapability](/pages/usage/capabilities-overview/#carpetsensormodecontrolcapability)*
 
-**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Valetudo configuration.
+**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Euclido configuration.
 
 ##### Carpet Sensor Mode (`mode`)
 
@@ -285,7 +285,7 @@ Home Assistant components controlled by this property:
 
 *Node, capability: [ConsumableMonitoringCapability](/pages/usage/capabilities-overview/#consumablemonitoringcapability)*
 
-**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Valetudo configuration.
+**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Euclido configuration.
 
 {% alert "warning" %}Some information contained in this document may not be exactly what is sent or expected by actual robots, since different vendors have different implementations. Refer to the table below.
 
@@ -371,7 +371,7 @@ Home Assistant components controlled by this property:
 
 *Node, capability: [CurrentStatisticsCapability](/pages/usage/capabilities-overview/#currentstatisticscapability)*
 
-**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Valetudo configuration.
+**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Euclido configuration.
 
 {% alert "warning" %}Some information contained in this document may not be exactly what is sent or expected by actual robots, since different vendors have different implementations. Refer to the table below.
 
@@ -471,7 +471,7 @@ Home Assistant components controlled by this property:
 
 This handle accepts a JSON object identical to the one used by the REST API.
 
-Simply use the Map in the Valetudo UI, place the GoTo marker and then long-press the button that would start the action.<br/>
+Simply use the Map in the Euclido UI, place the GoTo marker and then long-press the button that would start the action.<br/>
 This will open a modal containing the copy-pasteable payload.
 
 Sample payload:
@@ -497,7 +497,7 @@ Sample payload:
 
 *Node, capability: [KeyLockCapability](/pages/usage/capabilities-overview/#keylockcapability)*
 
-**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Valetudo configuration.
+**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Euclido configuration.
 
 ##### Lock Keys (`enabled`)
 
@@ -551,7 +551,7 @@ Home Assistant components controlled by this property:
 
 This handle accepts a JSON object identical to the one used by the REST API.
 
-Simply use the Map in the Valetudo UI, select the desired segments and iterations and then long-press the button that would start the action.<br/>
+Simply use the Map in the Euclido UI, select the desired segments and iterations and then long-press the button that would start the action.<br/>
 This will open a modal containing the copy-pasteable payload.
 
 
@@ -583,7 +583,7 @@ Sample payload:
 
 *Node, capability: [ObstacleAvoidanceControlCapability](/pages/usage/capabilities-overview/#obstacleavoidancecontrolcapability)*
 
-**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Valetudo configuration.
+**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Euclido configuration.
 
 ##### Obstacle Avoidance (`enabled`)
 
@@ -650,7 +650,7 @@ Home Assistant components controlled by this property:
 
 *Node, capability: [PetObstacleAvoidanceControlCapability](/pages/usage/capabilities-overview/#petobstacleavoidancecontrolcapability)*
 
-**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Valetudo configuration.
+**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Euclido configuration.
 
 ##### Pet Obstacle Avoidance (`enabled`)
 
@@ -678,7 +678,7 @@ Home Assistant components controlled by this property:
 
 *Node, capability: [SpeakerVolumeControlCapability](/pages/usage/capabilities-overview/#speakervolumecontrolcapability)*
 
-**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Valetudo configuration.
+**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Euclido configuration.
 
 ##### Speaker volume (`value`)
 
@@ -708,7 +708,7 @@ Home Assistant components controlled by this property:
 
 *Node, capability: [TotalStatisticsCapability](/pages/usage/capabilities-overview/#totalstatisticscapability)*
 
-**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Valetudo configuration.
+**Note:** This is an optional exposed capability handle and thus will only be available via MQTT if enabled in the Euclido configuration.
 
 {% alert "warning" %}Some information contained in this document may not be exactly what is sent or expected by actual robots, since different vendors have different implementations. Refer to the table below.
 
@@ -897,7 +897,7 @@ Valetudo Wi-Fi
 
 This handle accepts a JSON object identical to the one used by the REST API.
 
-Simply use the Map in the Valetudo UI, create the desired zones, select the desired iterations and then long-press the button that would start the action.<br/>
+Simply use the Map in the Euclido UI, create the desired zones, select the desired iterations and then long-press the button that would start the action.<br/>
 This will open a modal containing the copy-pasteable payload.
 
 Sample payload:
@@ -993,7 +993,7 @@ Home Assistant components controlled by this property:
 
 
 
-### Valetudo Events
+### Euclido Events
 
 *Node*
 

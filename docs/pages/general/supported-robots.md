@@ -272,7 +272,7 @@ The serial number should start with `P2187`.
 
 **Important note:** <br/>
 Dreame never released any firmware updates for this robot.<br/>
-However, we were able to port the regular D9 firmware to it, which is a huge improvement over the stock D9 Pro experience.
+However, the regular D9 firmware was ported to it, which is a huge improvement over the stock D9 Pro experience.
 
 Rooting is pretty easy, only requiring a 3.3v USB UART Adapter, [the Dreame Breakout PCB](https://github.com/Hypfer/valetudo-dreameadapter) and almost no disassembly.
 All warranty seals stay intact.

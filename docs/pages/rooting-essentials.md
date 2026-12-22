@@ -15,7 +15,7 @@ To find the correct rooting instructions for your specific model of robot, check
 
 Rooting is an advanced topic, and a mistake can **permanently brick the robot**.
 
-Thus, to safely root your robot and install Valetudo, you will need prior knowledge in:
+Thus, to safely root your robot and install Euclido, you will need prior knowledge in:
 - GNU+Linux-based operating systems
 - usage of a text-based shell (the Terminal)
 - an understanding of how networks work, what an IP address is, what a webserver is, etc.
@@ -62,7 +62,7 @@ signed executables but also stuff such as firewalls, missing libraries and more
 
 Now that we have full and easy access to the system, we can finally do what we came for.
 
-This means deploying Valetudo, figuring some way of running it on system start, modifying the vendor software so that it stops talking to the cloud and more
+This means deploying Euclido, figuring some way of running it on system start, modifying the vendor software so that it stops talking to the cloud and more
 
 During research for a new root, the challenging part here is understanding the whole business logic of the robots operating system
 and of course getting it to work without the cloud.

@@ -233,13 +233,13 @@ out security features that would otherwise prevent the root.
 #### Software preparation
 
 For this root, you will need a Laptop natively running Debian 13. A live USB thing is fine.<br/>
-You can of course use any linux distribution you want, however, if you want to receive support, please stick with Debian.
+Other linux distributions can work too, but this guide was only tested with Debian.
 
 Previously, this guide used a proprietary vendor tool to push the payload onto the robot.
-In 2026, we've managed to switch to the much cleaner and much FOSS-er `sunxi-tools` instead.
+It now uses the open source `sunxi-tools` instead.
 
 This means that all you have to do now is install `sunxi-tools` using the package manager of the linux distribution.
-I've tested with `1.4.2+git20240825.4390ca-1`.<br/>
+It was tested with `1.4.2+git20240825.4390ca-1`.<br/>
 Additionally, given the name of the guide, you will also need to install `fastboot` using the package manager of the linux distribution.
 
 You will need to run all the upcoming commands in a **rootshell**.<br/>
@@ -385,7 +385,7 @@ Write it down somewhere as you will also need it for updating the firmware in th
 
 #### Further recon
 
-For disaster recovery and to support us determine which changes are required for which config value, you will need to
+For disaster recovery, and to help find out which changes are required for which config value, you will need to
 sample about 0.8 to 1.2GB of data from the robot.
 
 {% alert "tip" %}
@@ -460,11 +460,9 @@ and build a new firmware for your robot. Make sure to select `Create FEL image (
 {% alert "warning" %}
   If building a firmware fails with "Error: invalid config value.", unfortunately, your rooting process has to be paused for now.<br/>
   Take the zip file created in the previous step, head over to <a href="https://check.builder.dontvacuum.me/">https://check.builder.dontvacuum.me/</a> and upload it there.<br/>
-  We will then look into what is required for your config value.
+  The people behind the dustbuilder then check what is required for your config value, which can take some time.
   <br/><br/>
-  Be aware that it may take some time, as we do that in our free time beside working regular jobs and having other life things going on.
-  You will know that it is done once the dustbuilder doesn't reject your config value anymore.<br/>
-  Thank you for being patient.
+  You will know that it is done once the dustbuilder doesn't reject your config value anymore.
 {% endalert %}
 
 ### Phase 2: Rooting

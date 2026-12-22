@@ -14,7 +14,7 @@ This page explains how to get from a supported robot to a working Euclido instal
 
 You need a robot from the [supported robots](/pages/general/supported-robots/) list. Other models don't work.
 
-## Installing Valetudo
+## Installing Euclido
 
 After you've acquired your supported vacuum robot, the next step is to do a simple test run **before** you void
 your warranty. Usually it's possible to simply use the buttons on the robot to start a cleanup. No need to use an official app.
@@ -34,7 +34,7 @@ now start following the rooting instructions for your [supported robot](/pages/g
 
 ## Joining Wifi
 
-With your robot rooted and Valetudo installed, the next step is to join your robot to your Wi-Fi network
+With your robot rooted and Euclido installed, the next step is to join your robot to your Wi-Fi network
 so that you can interact with it.
 
 Simply connect to the Wi-Fi AP of your now rooted robot and open its IP in your browser:
@@ -57,13 +57,13 @@ The robot may also have come with a manual by the vendor, which might contain gu
 On recent versions of Android, don't forget to disable mobile data and click through about seven nagscreens as otherwise the OS will not route
 any traffic to the Wi-Fi AP as it doesn't provide any internet connectivity.
 
-## Using Valetudo
+## Using Euclido
 
-With your Valetudo-enabled robot being connected to your home network, you can now start using it by simply opening
+With your robot connected to your home network, you can now start using it by simply opening
 its webinterface in the browser of your choice unless your choice is the Internet Explorer.
 
 If you don't know how to find said Webinterface, you can use the [android companion app](/pages/companion_apps/valetudo_companion/),
-which will autodiscover Valetudo instances on your network.
+which will autodiscover Euclido instances on your network.
 
 [<img src="https://github.com/Hypfer/valetudo-companion/raw/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-02.png" width=250>](https://github.com/Hypfer/valetudo-companion/raw/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-02.png)
 
@@ -75,7 +75,7 @@ If you're using a computer running Microsoft Windows, you can also open the expl
 
 Congratulations! You have now significantly increased the baseline cleanliness of your living space.
 
-It is strongly recommended to now connect Valetudo to the home automation system of your choice such as [Home Assistant](/pages/integrations/home-assistant-integration/).
+It is strongly recommended to now connect Euclido to the home automation system of your choice such as [Home Assistant](/pages/integrations/home-assistant-integration/).
 
 Using that, you can now do things such as
 
@@ -85,6 +85,6 @@ Using that, you can now do things such as
 and more.
 
 Also, consider checking out the companion apps section of the docs where you can find stuff like [Valeronoi](https://github.com/ccoors/Valeronoi),
-which can build a Wi-Fi signal heatmap from the data provided by Valetudo.
+which can build a Wi-Fi signal heatmap from the data provided by Euclido.
 
 Or maybe you're interested in [importing your floor plan into minecraft or the source game engine](/pages/companion_apps/fun_games/)?
