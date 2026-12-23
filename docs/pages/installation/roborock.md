@@ -95,8 +95,7 @@ The script will complain if it is not the right one for the currently booted par
 
 {% alert "warning" %}
   <p>
-    This rooting method predates me taking ownership of the whole stack and ensuring quality standards.<br/>
-    I highly recommend choosing a different robot, but, if you must, consider this non-canon.
+    This is an old rooting method that is less tested than the others.
   </p>
 {% endalert %}
 
@@ -125,8 +124,7 @@ In that case, you'll need to follow the instructions below.
 
 {% alert "warning" %}
   <p>
-    This rooting method predates me taking ownership of the whole stack and ensuring quality standards.<br/>
-    I highly recommend choosing a different robot, but, if you must, consider this non-canon.
+    This is an old rooting method that is less tested than the others.
   </p>
 {% endalert %}
 

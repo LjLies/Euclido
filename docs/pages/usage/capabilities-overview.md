@@ -119,8 +119,7 @@ This capability enables you to reset the current map.
 
 This capability enables you to join and split detected segments.
 
-If you're new to Valetudo, you might be referring to Segments as Rooms. It's the same thing.
-I just didn't like the term room, because they don't necessarily have to actually be rooms.
+Segments are often called rooms. A segment doesn't have to match an actual room.
 
 ## MapSegmentRenameCapability
 
@@ -131,8 +130,7 @@ distinguish them.
 
 This capability enables you to clean detected segments.
 
-If you're new to Valetudo, you might be referring to Segments as Rooms. It's the same thing.
-I just didn't like the term room, because they don't necessarily have to actually be rooms.
+Segments are often called rooms. A segment doesn't have to match an actual room.
 
 ## MapSnapshotCapability
 
@@ -217,18 +215,18 @@ which is why the firmware allows robot owners without pets to disable that and g
 
 ## QuirksCapability
 
-Valetudo aims to be a generic abstraction. That means that it tries to unify vendor-specific commands and concepts
-into generic ones so that you don't have to worry about which brand of robot you buy as Valetudo will work
+Euclido aims to be a generic abstraction. That means that it tries to unify vendor-specific commands and concepts
+into generic ones so that you don't have to worry about which brand of robot you buy as Euclido will work
 the same on all of them.
 
 Sometimes however there might be things that only one Vendor or even only one model of robot does.
-Adding that to the core infrastructure of Valetudo wouldn't make sense as the generic interface would soon become an
+Adding that to the core infrastructure of Euclido wouldn't make sense as the generic interface would soon become an
 interface specific to one particular robot which would go against the core goal of being vendor-agnostic.
 
 Still, limiting features to the least common denominator may at times also not be ideal.
 This is where quirks come in.
 
-A quirk is a vendor, robot or firmware-specific tunable that doesn't fit into Valetudo (yet?).
+A quirk is a vendor, robot or firmware-specific tunable that doesn't fit into Euclido (yet?).
 
 Think of quirks as some kind of convenience playground testing section.
 Usually, they will be tunables that you change once and then likely never touch again.

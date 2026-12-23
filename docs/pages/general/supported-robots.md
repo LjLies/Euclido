@@ -8,56 +8,12 @@ order: 10
 
 If you're interested in hardware specifics, teardowns and more, check out Dennis Giese's [Vacuum Robot Overview](https://robotinfo.dev/).
 
-Please note that this list is exhaustive. These are the supported robots.<br/>
-Robots not on this list are not supported by Valetudo. If your robot is not on this list, it is not supported.
+This is the full list of supported robots. Robots that aren't on it are not supported.
 
-Unless noted otherwise, these robots were all tested by me personally to ensure that:
-- They work properly with Valetudo
-- The way to get them to work with Valetudo is well documented
-- I have an Idea how the thing works, how rooting works and what to do when things don't work
+Each robot needs a way to root it and code written for its firmware, so a similar model from the same vendor
+doesn't necessarily work.
 
-Being _supported_ means meeting these criteria. Only by fulfilling these conditions can a robot be deemed supported.
-
-If you have questions regarding robots that are **not part of this exhaustive list**, check out the webform at [requests.valetudo.cloud](https://requests.valetudo.cloud).
-
-## Robots that aren't supported
-
-While Valetudo tries its best to be generic and reuse code wherever possible, since it is not a custom firmware,
-the backend is basically a few huge chunks of code that are very specific to the respective vendor firmware and cloud architecture they try to emulate.
-
-Supporting any new vendors is thus quite a large task because not only requires it to write large parts of the backend
-again from scratch but also do the reverse engineering of data formats, authentication, communication and various functionality
-with no documentation from the vendor available.
-
-It's a time-consuming process that mostly involves random chance and that can only start once security vulnerabilities
-leading to system administrator level access on the hardware in question has been found. A similar reverse-engineering process
-without any documentation that is also quite time-consuming and mostly involves random chance.
-
-<br/>
-
-Valetudo only runs on the supported robots because security researcher [Dennis Giese](https://dontvacuum.me) found ways
-to root them.
-
-Rooting in this context means taking these locked-down IoT devices, finding and exploiting security flaws in their design
-and gaining permanent system administrator level access to them to allow for running additional custom software such as Valetudo
-and modifying the system to make the unclouding possible.
-
-These security flaws are all 0days of which we sometimes need multiple to achieve the rooting.<br/>
-They're also specific to one specific vendor's implementation of something on one specific piece of hardware.
-
-With a public root release, these get burned and usually quickly fixed by the vendors, making finding a working exploit chain
-for newer models after the release harder or sometimes even impossible.
-
-<br/>
-
-Therefore, please refrain from asking if something that isn't on this list is supported.<br/>
-Please do not ask if someone "tried" it. Please do not state that you would like it if something would be supported.
-
-Without explicitly mentioning this, readers often expect that something not being supported just means that
-no one has tried it yet, which is more akin to how e.g. running GNU+Linux on some random laptop works.
-
-Thank you for your understanding
-
+Rooting these robots is possible thanks to the work of [Dennis Giese](https://dontvacuum.me).
 
 <!-- toc -->
 
@@ -199,7 +155,7 @@ There is no reset button on this robot. Instead, press and hold the two buttons 
 
 The Vacuum-Mop P is using the Viomi cloud stack but is actually made by 3irobotix.<br/>
 There are three robots with different IDs under this name, and they're all 3irobotix CRL-200S inside.<br/>
-It's very confusing. If unsure, please ask us first.
+If unsure, check the ID of your robot before you continue.
 
 These are sold under the names:
 - Mi Robot Vacuum-Mop P
@@ -316,7 +272,7 @@ The serial number should start with `P2187`.
 
 **Important note:** <br/>
 Dreame never released any firmware updates for this robot.<br/>
-However, we were able to port the regular D9 firmware to it, which is a huge improvement over the stock D9 Pro experience.
+However, the regular D9 firmware was ported to it, which is a huge improvement over the stock D9 Pro experience.
 
 Rooting is pretty easy, only requiring a 3.3v USB UART Adapter, [the Dreame Breakout PCB](https://github.com/Hypfer/valetudo-dreameadapter) and almost no disassembly.
 All warranty seals stay intact.
@@ -369,6 +325,13 @@ The serial number should start with `P2029`.
 Rooting is pretty easy, only requiring a 3.3v USB UART Adapter, [the Dreame Breakout PCB](https://github.com/Hypfer/valetudo-dreameadapter) and almost no disassembly.
 All warranty seals stay intact.
 
+**Note:**<br/>
+Replacement PCBs for this robot aren't rootable. If it was RMA'd in the past, do not attempt to root it.
+That will permanently brick it.
+
+Do not try to find out the new SN of the new PCB.
+It will not work.
+
 #### Details
 
 **Valetudo Binary**: `aarch64`
@@ -392,6 +355,13 @@ The serial number should start with `P2028`.
 
 Rooting is pretty easy, only requiring a 3.3v USB UART Adapter, [the Dreame Breakout PCB](https://github.com/Hypfer/valetudo-dreameadapter) and almost no disassembly.
 All warranty seals stay intact.
+
+**Note:**<br/>
+Replacement PCBs for this robot aren't rootable. If it was RMA'd in the past, do not attempt to root it.
+That will permanently brick it.
+
+Do not try to find out the new SN of the new PCB.
+It will not work.
 
 #### Details
 
@@ -562,18 +532,6 @@ If the rooted robot does not want to stay connected to your Wi-Fi network, try t
 
 After that, you will have to reconfigure Wi-Fi using Valetudo.
 
-
-If Valetudo doesn't want to auto-detect the robot, and it was made around 08/2025 or later, Dreame might've switched to negative
-deviceIds, which are unexpected for miio. To solve that:
-
-1. Check `/mnt/private/ULI/factory/did.txt`. Is it a negative number? If not, this is not your problem
-2. `mount -o remount,rw /mnt/private`
-3. ! BACKUP ! the original did. `cp /mnt/private/ULI/factory/did.txt /mnt/private/ULI/factory/did_orig.txt && sync`
-4. Edit the file and make the did a positive number. `nano /mnt/private/ULI/factory/did.txt`, and save
-5. `rm /data/config/miio/device.conf`. It will be regenerated on next boot
-6. `reboot`
-7. Ensure that Valetudo has now auto-detected the correct implementation and can talk to the robot via the miio stack
-
 #### Details
 
 **Valetudo Binary**: `aarch64`
@@ -665,18 +623,6 @@ If the rooted robot does not want to stay connected to your Wi-Fi network, try t
 
 After that, you will have to reconfigure Wi-Fi using Valetudo.
 
-
-If Valetudo doesn't want to auto-detect the robot, and it was made around 08/2025 or later, Dreame might've switched to negative
-deviceIds, which are unexpected for miio. To solve that:
-
-1. Check `/mnt/private/ULI/factory/did.txt`. Is it a negative number? If not, this is not your problem
-2. `mount -o remount,rw /mnt/private`
-3. ! BACKUP ! the original did. `cp /mnt/private/ULI/factory/did.txt /mnt/private/ULI/factory/did_orig.txt && sync`
-4. Edit the file and make the did a positive number. `nano /mnt/private/ULI/factory/did.txt`, and save
-5. `rm /data/config/miio/device.conf`. It will be regenerated on next boot
-6. `reboot`
-7. Ensure that Valetudo has now auto-detected the correct implementation and can talk to the robot via the miio stack
-
 #### Details
 
 **Valetudo Binary**: `aarch64`
@@ -706,18 +652,6 @@ If the rooted robot does not want to stay connected to your Wi-Fi network, try t
 
 After that, you will have to reconfigure Wi-Fi using Valetudo.
 
-
-If Valetudo doesn't want to auto-detect the robot, and it was made around 08/2025 or later, Dreame might've switched to negative
-deviceIds, which are unexpected for miio. To solve that:
-
-1. Check `/mnt/private/ULI/factory/did.txt`. Is it a negative number? If not, this is not your problem
-2. `mount -o remount,rw /mnt/private`
-3. ! BACKUP ! the original did. `cp /mnt/private/ULI/factory/did.txt /mnt/private/ULI/factory/did_orig.txt && sync`
-4. Edit the file and make the did a positive number. `nano /mnt/private/ULI/factory/did.txt`, and save
-5. `rm /data/config/miio/device.conf`. It will be regenerated on next boot
-6. `reboot`
-7. Ensure that Valetudo has now auto-detected the correct implementation and can talk to the robot via the miio stack
-
 #### Details
 
 **Valetudo Binary**: `aarch64`
@@ -745,18 +679,6 @@ If the rooted robot does not want to stay connected to your Wi-Fi network, try t
 `rm -f /data/config/miio/wifi.conf /data/config/wifi/wpa_supplicant.conf /var/run/wpa_supplicant.conf; dreame_release.na -c 9 -i ap_info -m " "; reboot`
 
 After that, you will have to reconfigure Wi-Fi using Valetudo.
-
-
-If Valetudo doesn't want to auto-detect the robot, and it was made around 08/2025 or later, Dreame might've switched to negative
-deviceIds, which are unexpected for miio. To solve that:
-
-1. Check `/mnt/private/ULI/factory/did.txt`. Is it a negative number? If not, this is not your problem
-2. `mount -o remount,rw /mnt/private`
-3. ! BACKUP ! the original did. `cp /mnt/private/ULI/factory/did.txt /mnt/private/ULI/factory/did_orig.txt && sync`
-4. Edit the file and make the did a positive number. `nano /mnt/private/ULI/factory/did.txt`, and save
-5. `rm /data/config/miio/device.conf`. It will be regenerated on next boot
-6. `reboot`
-7. Ensure that Valetudo has now auto-detected the correct implementation and can talk to the robot via the miio stack
 
 #### Details
 
@@ -864,14 +786,35 @@ The serial number should start with either `R2582` or `R2525`.
 #### Comments
 
 **Important Note:**<br/>
-The public root for this robot has just been released.<br/>
-This makes it not unlikely that we've missed something or that there might be yet unanticipated issues.<br/>
-You have been warned
+The public root for this robot is recent, so there may be issues that aren't known yet.
 
 Rooting is relatively easy. Usage of [the Dreame Breakout PCB](https://github.com/Hypfer/valetudo-dreameadapter) is highly recommended.
 
 Note that these newer robots are less forgiving than older ones. If you mess up during the rooting procedure, recovery requires pulling the battery,
 which is an action that requires destruction of warranty seals.
+
+If the Wi-Fi access point doesn't come up after rooting, even after pressing and holding the two buttons until the robot speaks:
+
+1. Enter fastboot again as described in the rooting instructions, but don't flash anything. Reboot right away with the helper from the package: `./valetudo-helper-felroot-amd64 reboot`
+2. The access point should now start. Turn the robot off and on again and check that it still does. If so, nothing else is needed.
+
+If it stops working again after a restart, part of the boot chain is older than the installed firmware and doesn't switch on the Wi-Fi module.
+This can happen when the robot had an old firmware when it was rooted. The rooting procedure doesn't update that part, so it has to be done separately:
+
+<details>
+<summary>Update the boot component (toc0)</summary>
+
+**Warning:**<br/>
+This can permanently brick the robot. The file is specific to the robot model. Only use the one from the FEL package
+that was made for this exact model. If your package doesn't contain it, stop here and don't use a file from another source.
+
+1. In the FEL package used for the initial rooting, look for a file named `.IGNOREME_toc0.bin` and rename it: `mv .IGNOREME_toc0.bin toc0.bin`
+2. Enter fastboot and reboot with the helper again, so that the access point starts.
+3. Connect to it and copy the file to `/tmp` on the robot, for example with `scp -O` or the [valetudo-helper-httpbridge](https://github.com/Hypfer/valetudo-helper-httpbridge).
+4. Compare the checksums of the file on the robot and on your computer. Continue only if they match.
+5. On the robot, run `ota-burnboot0 /tmp/toc0.bin`.
+6. If there were no errors, run `reboot`.
+</details>
 
 #### Details
 
@@ -880,7 +823,12 @@ which is an action that requires destruction of warranty seals.
 
 #### Rooting instructions
 
-- [Fastboot](/pages/installation/dreame/#fastboot)
+The Dustbuilder doesn't offer firmware for this robot. It needs a package from the [Dustfab](https://fab.valetudo.cloud/),
+which has its own rooting steps:
+
+- [Fastboot guide in the Valetudo docs](https://valetudo.cloud/pages/installation/dreame/#fastboot)
+
+Follow only that guide for this robot. Don't combine it with the Fastboot steps in these docs, which are for Dustbuilder packages.
 
 ### Z60 Ultra Roller
 
@@ -896,14 +844,35 @@ The serial number should start with `R9540`.
 #### Comments
 
 **Important Note:**<br/>
-The public root for this robot has just been released.<br/>
-This makes it not unlikely that we've missed something or that there might be yet unanticipated issues.<br/>
-You have been warned
+The public root for this robot is recent, so there may be issues that aren't known yet.
 
 Rooting is relatively easy. Usage of [the Dreame Breakout PCB](https://github.com/Hypfer/valetudo-dreameadapter) is highly recommended.
 
 Note that these newer robots are less forgiving than older ones. If you mess up during the rooting procedure, recovery requires pulling the battery,
 which is an action that requires destruction of warranty seals.
+
+If the Wi-Fi access point doesn't come up after rooting, even after pressing and holding the two buttons until the robot speaks:
+
+1. Enter fastboot again as described in the rooting instructions, but don't flash anything. Reboot right away with the helper from the package: `./valetudo-helper-felroot-amd64 reboot`
+2. The access point should now start. Turn the robot off and on again and check that it still does. If so, nothing else is needed.
+
+If it stops working again after a restart, part of the boot chain is older than the installed firmware and doesn't switch on the Wi-Fi module.
+This can happen when the robot had an old firmware when it was rooted. The rooting procedure doesn't update that part, so it has to be done separately:
+
+<details>
+<summary>Update the boot component (toc0)</summary>
+
+**Warning:**<br/>
+This can permanently brick the robot. The file is specific to the robot model. Only use the one from the FEL package
+that was made for this exact model. If your package doesn't contain it, stop here and don't use a file from another source.
+
+1. In the FEL package used for the initial rooting, look for a file named `.IGNOREME_toc0.bin` and rename it: `mv .IGNOREME_toc0.bin toc0.bin`
+2. Enter fastboot and reboot with the helper again, so that the access point starts.
+3. Connect to it and copy the file to `/tmp` on the robot, for example with `scp -O` or the [valetudo-helper-httpbridge](https://github.com/Hypfer/valetudo-helper-httpbridge).
+4. Compare the checksums of the file on the robot and on your computer. Continue only if they match.
+5. On the robot, run `ota-burnboot0 /tmp/toc0.bin`.
+6. If there were no errors, run `reboot`.
+</details>
 
 #### Details
 
@@ -912,7 +881,12 @@ which is an action that requires destruction of warranty seals.
 
 #### Rooting instructions
 
-- [Fastboot](/pages/installation/dreame/#fastboot)
+The Dustbuilder doesn't offer firmware for this robot. It needs a package from the [Dustfab](https://fab.valetudo.cloud/),
+which has its own rooting steps:
+
+- [Fastboot guide in the Valetudo docs](https://valetudo.cloud/pages/installation/dreame/#fastboot)
+
+Follow only that guide for this robot. Don't combine it with the Fastboot steps in these docs, which are for Dustbuilder packages.
 
 
 
@@ -953,7 +927,7 @@ The Roborock S6 is sold as:
 #### Comments
 
 **Important Note:**<br/>
-I do not own this robot. There can be unknown issues with equally unknown solutions.<br/>
+This robot is less tested than others and can have unknown issues.<br/>
 Not everything might work. The available firmware might be outdated. The experience might be subpar.
 
 Rooting requires full disassembly.
@@ -977,7 +951,7 @@ The Roborock S6 Pure is sold as:
 #### Comments
 
 **Important Note:**<br/>
-I do not own this robot. There can be unknown issues with equally unknown solutions.<br/>
+This robot is less tested than others and can have unknown issues.<br/>
 Not everything might work. The available firmware might be outdated. The experience might be subpar.
 
 Rooting requires full disassembly.
@@ -1000,7 +974,7 @@ The Roborock S4 is sold as:
 #### Comments
 
 **Important Note:**<br/>
-I do not own this robot. There can be unknown issues with equally unknown solutions.<br/>
+This robot is less tested than others and can have unknown issues.<br/>
 Not everything might work. The available firmware might be outdated. The experience might be subpar.
 
 Rooting requires full disassembly.
@@ -1023,7 +997,7 @@ The Roborock S4 Max is sold as:
 #### Comments
 
 **Important Note:**<br/>
-I do not own this robot. There can be unknown issues with equally unknown solutions.<br/>
+This robot is less tested than others and can have unknown issues.<br/>
 Not everything might work. The available firmware might be outdated. The experience might be subpar.
 
 Rooting requires full disassembly.
@@ -1415,8 +1389,7 @@ It might be required to remove the battery but that can be done without touching
 
 ## IKOHS
 
-I don't even know what this brand is. It doesn't seem to be around anymore?<br/>
-When it was around though, it of course released a branded CRL-200S.
+This brand sold a CRL-200S under its own name.
 
 ### IKOHS Netbot LS22
 

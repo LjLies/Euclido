@@ -37,41 +37,20 @@ For all robots:
 - A fix for the map editor, where dragging one line or zone over another could move that one instead.
 - Updates from Euclido's own releases, or from its nightly builds.
 
-The rest of this file is Valetudo's own README.
+## How it works
 
----
+Euclido replaces the vendor's cloud and runs on the robot itself. It is not a custom firmware.<br/>
+This diagram, from the Valetudo project, shows the principle:
 
-<div align="center">
-    <p align="center"><h2>Free your vacuum from the cloud</h2></p>
-</div>
+[<img src="docs/pages/general/img/operation_principle.png" height=450>](docs/pages/general/img/operation_principle.png)
 
-Valetudo, and consequently Euclido, are cloud replacements for vacuum robots enabling local-only operation. They are not custom firmware.<br/>
-Here's a diagram illustrating the core operation principle:
+The robot keeps its vendor firmware, but needs no cloud connection, account or app, and its data stays in your network.
 
-[<img src="https://github.com/Hypfer/valetudo/raw/master/docs/pages/general/img/operation_principle.png" height=450>](https://github.com/Hypfer/valetudo/raw/master/docs/pages/general/img/operation_principle.png)
+Euclido provides:
+- a web interface for phones, tablets and computers;
+- a REST API, with Swagger UI as its documentation;
+- MQTT, for Home Assistant and other smart home systems.
 
-You can think of it as a (quoting a user) "brain parasite" for the vendor firmware.
+It uses the same interface for robots of all vendors, so it doesn't cover every feature of the vendor apps.
 
-This comes with pro's and con's, with the main pro being that we get to benefit from the hundreds of thousands of hours of
-R&D the vendors put into their firmwares, but without the cloud and account requirements.
-
-As such, it protects your data through not sharing it with anyone by being fully local, saves you from in-app ads, upselling, sudden subscriptions
-and all the other fun enshittification tactics and playbooks.
-
-Valetudo aims to be a generic abstraction, providing a responsive webinterface that allows control of the robot.
-It can be used on phones, tablets as well as your desktop computer.
-
-To integrate with other systems, it provides a REST-interface with inbuilt Swagger UI as documentation.
-Additionally, it integrates with Home Assistant and other smarthome systems using MQTT.
-
-Being a generic abstraction, Valetudo won't be a "feature-complete" reimplementation of the vendor apps, as that would also
-mean inheriting all of their technical debt.
-It does however support everything you need to have a proper, modern, cloud-free robot vacuum.
-
-For more information, check out the [newcomer guide](https://valetudo.cloud/pages/general/newcomer-guide/),
-the [getting started guide](https://valetudo.cloud/pages/general/getting-started/) 
-and also the docs in general at [https://valetudo.cloud](https://valetudo.cloud)
-
-There, you will find a list of [supported robots](https://valetudo.cloud/pages/general/supported-robots/).
-
-If you're looking for something else that also achieves "cloud-free modern vacuum robot connected to home assistant", check out [Roborock Local Server](https://github.com/Python-roborock/local_roborock_server) by [Luke Lashley](https://github.com/Lash-L).
+See the [getting started guide](docs/pages/general/getting-started.md) and the [supported robots](docs/pages/general/supported-robots.md).

@@ -48,16 +48,8 @@ just _highly recommended_ to avoid people breaking the connector by jamming in 2
 <summary>If you know what you're doing, here's the relevant pinout for you (click me)</summary>
 <br/>
 <img src="../img/dreame_debug_connector_pinout.png" width="700" height="479"/>
-<br/>
-On some dreames, the debug connector is rotated by 90°:<br/>
-<img src="../img/dreame_debug_connector_pinout_90.png" width="800" height="438"/>
-<br/>
-while on others, it might be flipped backwards:<br/>
-<img src="../img/dreame_debug_connector_w10.jpg" width="800" height="429"/>
-<br/>
 <p>
-If you <strong>don't</strong> know what you're doing and start bothering the support chat with questions on what to do with this pinout,
-I will send you pictures of sad kittens. You have been warned.
+Only use this if you have experience with this kind of hardware. A wrong connection can damage the robot.
 </p>
 </details>
 
@@ -241,13 +233,13 @@ out security features that would otherwise prevent the root.
 #### Software preparation
 
 For this root, you will need a Laptop natively running Debian 13. A live USB thing is fine.<br/>
-You can of course use any linux distribution you want, however, if you want to receive support, please stick with Debian.
+Other linux distributions can work too, but this guide was only tested with Debian.
 
 Previously, this guide used a proprietary vendor tool to push the payload onto the robot.
-In 2026, we've managed to switch to the much cleaner and much FOSS-er `sunxi-tools` instead.
+It now uses the open source `sunxi-tools` instead.
 
 This means that all you have to do now is install `sunxi-tools` using the package manager of the linux distribution.
-I've tested with `1.4.2+git20240825.4390ca-1`.<br/>
+It was tested with `1.4.2+git20240825.4390ca-1`.<br/>
 Additionally, given the name of the guide, you will also need to install `fastboot` using the package manager of the linux distribution.
 
 You will need to run all the upcoming commands in a **rootshell**.<br/>
@@ -261,6 +253,33 @@ For most round-shaped dreames, this means removing the top plastic cover with a 
 <img src="../img/how_to_open_a_dreame.jpg" alt="How to open a Dreame" width="1200" height="463">
 
 If your Dreame is a D-shaped Mop such as the W10 Pro, simply take out the dustbin and open the rubber flap in front of that port.
+
+All of the supported Dreame and Mova bots use the same debug connector. They just move it around a bit.
+This leads to 4 styles so far:
+
+###### Style A
+
+<img src="../img/dreame_breakout_in_p2150.jpg" alt="Dreame Breakout PCB connected" width="1200" height="700">
+
+This is the first one they had.
+
+###### Style B
+
+<img src="../img/dreame_breakout_fel.jpg" alt="Dreame Breakout PCB connected" width="1200" height="700">
+
+Chronologically next but only existing on the few D-Shaped bots. Make sure to not plug it in off-by-one row.
+
+###### Style C
+
+<img src="../img/dreame_breakout_breakout_fel.jpg" alt="Dreame Breakout PCB connected" width="1200" height="700">
+
+Rearranged, so that without the breakout breakout PCB, the UART connections aren't accessible.
+
+###### Style D
+
+<img src="../img/dreame_breakout_v50.jpg" alt="Dreame Breakout PCB connected" width="1200" height="700">
+
+Far away from the LIDAR tower again.
 
 #### Note for advanced users
 
@@ -279,16 +298,8 @@ You should _really_ be using the PCB.
 <summary>If you know what you're doing, here's the relevant pinout for you (click me)</summary>
 <br/>
 <img src="../img/dreame_debug_connector_pinout.png" width="700" height="479"/>
-<br/>
-On some dreames, the debug connector is rotated by 90°:<br/>
-<img src="../img/dreame_debug_connector_pinout_90.png" width="800" height="438"/>
-<br/>
-while on others, it might be flipped backwards:<br/>
-<img src="../img/dreame_debug_connector_w10.jpg" width="800" height="429"/>
-<br/>
 <p>
-If you <strong>don't</strong> know what you're doing and start bothering the support chat with questions on what to do with this pinout,
-I will send you pictures of sad kittens. You have been warned.
+Only use this if you have experience with this kind of hardware. A wrong connection can damage the robot.
 </p>
 </details>
 
@@ -311,9 +322,6 @@ Follow these steps to enter fastboot:
 
 Plug the Breakout PCB into your robot. Make sure that the USB OTG ID Jumper is **NOT** set and plug a cable into
 the Micro USB port.
-
-<img src="../img/dreame_breakout_breakout_fel.jpg" alt="Dreame Breakout PCB connected" width="1200" height="700">
-<img src="../img/dreame_breakout_fel.jpg" alt="Dreame Breakout PCB connected" width="1200" height="700">
 
 1. Press and hold the button on the PCB.
 2. Then, press and hold the power button of the robot. Keep pressing the button on the PCB.
@@ -377,7 +385,7 @@ Write it down somewhere as you will also need it for updating the firmware in th
 
 #### Further recon
 
-For disaster recovery and to support us determine which changes are required for which config value, you will need to
+For disaster recovery, and to help find out which changes are required for which config value, you will need to
 sample about 0.8 to 1.2GB of data from the robot.
 
 {% alert "tip" %}
@@ -452,11 +460,9 @@ and build a new firmware for your robot. Make sure to select `Create FEL image (
 {% alert "warning" %}
   If building a firmware fails with "Error: invalid config value.", unfortunately, your rooting process has to be paused for now.<br/>
   Take the zip file created in the previous step, head over to <a href="https://check.builder.dontvacuum.me/">https://check.builder.dontvacuum.me/</a> and upload it there.<br/>
-  We will then look into what is required for your config value.
+  The people behind the dustbuilder then check what is required for your config value, which can take some time.
   <br/><br/>
-  Be aware that it may take some time, as we do that in our free time beside working regular jobs and having other life things going on.
-  You will know that it is done once the dustbuilder doesn't reject your config value anymore.<br/>
-  Thank you for being patient.
+  You will know that it is done once the dustbuilder doesn't reject your config value anymore.
 {% endalert %}
 
 ### Phase 2: Rooting
@@ -482,9 +488,6 @@ Here are the steps again, but this time using the contents of the `.zip` you've 
 
 Plug the Breakout PCB into your robot. Make sure that the USB OTG ID Jumper is **NOT** set and plug a cable into
 the Micro USB port.
-
-<img src="../img/dreame_breakout_breakout_fel.jpg" alt="Dreame Breakout PCB connected" width="1200" height="700">
-<img src="../img/dreame_breakout_fel.jpg" alt="Dreame Breakout PCB connected" width="1200" height="700">
 
 1. Press and hold the button on the PCB.
 2. Then, press and hold the power button of the robot. Keep pressing the button on the PCB.

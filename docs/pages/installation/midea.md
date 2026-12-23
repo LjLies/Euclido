@@ -13,11 +13,8 @@ If you've used any vendor apps before, make sure to do a full factory-reset befo
 
 
 {% alert "note" %}
-Valetudo will **never** require you to use any vendor app.<br/>
-In fact, using it will potentially interfere with your ability to install and use Valetudo.
-
-If you should ever while following the documentation come to the conclusion that you have to use the vendor app to solve some perceived roadblock:<br/>
-No. You don't. There is no roadblock.
+The vendor app is not needed at any point.<br/>
+Using it can interfere with the installation.
 {% endalert %}
 
 <div class="section-box">
@@ -50,9 +47,9 @@ The path to Valetudo here is actually remarkably simple:
 ### Step 0: Finding the Micro USB port
 
 To start with the root, you will first need to find out where to connect to the robot.
-Regardless of model, this will require some plastic Pry Tool. I'm personally using some cheap AliExpress Kit for Car Trim Parts.
+Regardless of model, this will require some plastic Pry Tool. A cheap kit for car trim parts works.
 
-Armed with your trusty injection-molded crowbar, the path to the port will be one of these:
+The port is in one of these places:
 
 <img src="../img/eureka_j15mu_open.jpg" width="802" height="600"/>
 
@@ -149,7 +146,7 @@ Then, while connected via microUSB to the turned-off robot, start the loop:
 while true; do adb push test.mod /oem/test.mod; adb push payload.sh /userdata/echo_pcbatest_server; done
 ```
 
-On my J12 I've noticed that dock pairing can be a bit fragile and fiddly. There, I recommend booting the robot
+On the J12, dock pairing can be unreliable. There, it is better to boot the robot
 not by pressing the power button but by unplugging the dock, docking the robot, then replugging the dock into the wall to make the robot boot up.<br/>
 You might have to repeat this dance a few times during the rooting procedure.
 
