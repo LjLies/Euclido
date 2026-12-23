@@ -76,7 +76,9 @@ class HassController {
      */
     getAutoconfDeviceBoilerplate() {
         return {
-            manufacturer: "Euclido",
+            // Some Home Assistant integrations, such as MQTT Vacuum Camera, check that this starts with "Valetudo"
+            // to detect the MQTT topic layout and map format.
+            manufacturer: "Valetudo (Euclido)",
             model: `${this.robot.getManufacturer()} ${this.robot.getModelName()}`,
             name: this.friendlyName,
             identifiers: [this.identifier],
