@@ -844,7 +844,7 @@ class MideaQuirkFactory {
                 return new Quirk({
                     id: id,
                     title: "Furniture and Door Recognition",
-                    description: "Recognize doors and furniture such as beds, sofas and tables using the AI camera. The robot doesn't avoid them. It uses them to tell rooms apart.",
+                    description: "Recognize doors and furniture such as beds, sofas and tables using the AI camera. The robot doesn't avoid them. It uses them to tell rooms apart. Untested on the J15 Max Ultra, where it may not work correctly.",
                     options: ["off", "on"],
                     getter: async () => {
                         const response = await this.robot.sendCommand(new MSmartPacket({
