@@ -186,7 +186,7 @@ const FurnitureOnMapSwitchListMenuItem = (): React.ReactElement => {
             disabled={isFetching || updating || isError}
             loadError={isError}
             primaryLabel="Furniture and Doors on the Map"
-            secondaryLabel="Show the doors, beds and other furniture the robot recognizes as obstacles"
+            secondaryLabel="Show recognized doors, beds and other furniture like obstacles"
             icon={<FurnitureOnMapIcon/>}
         />
     );
