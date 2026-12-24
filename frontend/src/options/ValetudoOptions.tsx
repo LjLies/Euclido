@@ -4,6 +4,7 @@ import {
     SystemUpdateAlt as UpdaterIcon,
     Badge as FriendlyNameIcon,
     Highlight as EmergencyLightIcon,
+    Chair as FurnitureOnMapIcon,
 } from "@mui/icons-material";
 import {ListMenu} from "../components/list_menu/ListMenu";
 import PaperContainer from "../components/PaperContainer";
@@ -12,6 +13,8 @@ import {
     Capability,
     useEmergencyLightMutation,
     useEmergencyLightStateQuery,
+    useFurnitureOnMapMutation,
+    useFurnitureOnMapQuery,
     useRestoreDefaultConfigurationMutation,
     useUpdaterConfigurationMutation,
     useUpdaterConfigurationQuery,
@@ -21,6 +24,7 @@ import {
 import {useCapabilitiesSupported} from "../CapabilitiesProvider";
 import {ButtonListMenuItem} from "../components/list_menu/ButtonListMenuItem";
 import {SelectListMenuItem, SelectListMenuItemOption} from "../components/list_menu/SelectListMenuItem";
+import {ToggleSwitchListMenuItem} from "../components/list_menu/ToggleSwitchListMenuItem";
 import {SpacerListMenuItem} from "../components/list_menu/SpacerListMenuItem";
 import { TextEditModalListMenuItem } from "../components/list_menu/TextEditModalListMenuItem";
 import { DuststreamingListMenuItem } from "../components/list_menu/DuststreamingListMenuItem";
@@ -169,10 +173,34 @@ const EmergencyLightSelectListMenuItem = (): React.ReactElement => {
     );
 };
 
+const FurnitureOnMapSwitchListMenuItem = (): React.ReactElement => {
+    const {data, isFetching, isError} = useFurnitureOnMapQuery();
+    const {mutate: setEnabled, isPending: updating} = useFurnitureOnMapMutation();
+
+    return (
+        <ToggleSwitchListMenuItem
+            value={data?.enabled ?? false}
+            setValue={(value) => {
+                setEnabled(value);
+            }}
+            disabled={isFetching || updating || isError}
+            loadError={isError}
+            primaryLabel="Furniture and Doors on the Map"
+            secondaryLabel="Show recognized doors, beds and other furniture like obstacles"
+            icon={<FurnitureOnMapIcon/>}
+        />
+    );
+};
+
 const ValetudoOptions = (): React.ReactElement => {
-    const [duststreamingCapabilitySupported, emergencyLightCapabilitySupported] = useCapabilitiesSupported(
+    const [
+        duststreamingCapabilitySupported,
+        emergencyLightCapabilitySupported,
+        furnitureOnMapCapabilitySupported
+    ] = useCapabilitiesSupported(
         Capability.Duststreaming,
         Capability.EmergencyLightControl,
+        Capability.FurnitureOnMapControl,
     );
 
     const listItems = React.useMemo(() => {
@@ -187,6 +215,10 @@ const ValetudoOptions = (): React.ReactElement => {
             items.push(<EmergencyLightSelectListMenuItem key={"emergencyLight"}/>);
         }
 
+        if (furnitureOnMapCapabilitySupported) {
+            items.push(<FurnitureOnMapSwitchListMenuItem key={"furnitureOnMap"}/>);
+        }
+
         if (duststreamingCapabilitySupported) {
             items.push(
                 <SpacerListMenuItem key={"spacer1"}/>,
@@ -195,7 +227,7 @@ const ValetudoOptions = (): React.ReactElement => {
         }
 
         return items;
-    }, [duststreamingCapabilitySupported, emergencyLightCapabilitySupported]);
+    }, [duststreamingCapabilitySupported, emergencyLightCapabilitySupported, furnitureOnMapCapabilitySupported]);
 
     return (
         <PaperContainer>

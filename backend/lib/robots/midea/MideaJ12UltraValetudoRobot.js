@@ -32,6 +32,7 @@ class MideaJ12UltraValetudoRobot extends MideaModernValetudoRobot {
             capabilities.MideaCarpetSensorModeControlCapabilityV1,
             capabilities.MideaMopTwistControlCapabilityV1,
             capabilities.MideaMopDockMopDryingTimeControlCapability,
+            capabilities.MideaFurnitureOnMapControlCapability,
             capabilities.MideaAutoEmptyDockAutoEmptyDurationControlCapabilityV2,
         ].forEach(capability => {
             this.registerCapability(new capability({robot: this}));

@@ -808,6 +808,18 @@ export const sendEmergencyLightLevel = async (level: number): Promise<void> => {
     });
 };
 
+export const fetchFurnitureOnMapState = async (): Promise<SimpleToggleState> => {
+    return valetudoAPI
+        .get<SimpleToggleState>(`/robot/capabilities/${Capability.FurnitureOnMapControl}`)
+        .then(({ data }) => {
+            return data;
+        });
+};
+
+export const sendFurnitureOnMapState = async (enable: boolean): Promise<void> => {
+    await sendToggleMutation(Capability.FurnitureOnMapControl, enable);
+};
+
 export const fetchSpeakerVolumeState = async (): Promise<SpeakerVolumeState> => {
     return valetudoAPI
         .get<SpeakerVolumeState>(`/robot/capabilities/${Capability.SpeakerVolumeControl}`)

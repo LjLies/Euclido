@@ -16,6 +16,7 @@ module.exports = {
     EmergencyLightControlCapability: require("./EmergencyLightControlCapability"),
     FanSpeedControlCapability: require("./FanSpeedControlCapability"),
     FloorMaterialDirectionAwareNavigationControlCapability: require("./FloorMaterialDirectionAwareNavigationControlCapability"),
+    FurnitureOnMapControlCapability: require("./FurnitureOnMapControlCapability"),
     GoToLocationCapability: require("./GoToLocationCapability"),
     HighResolutionManualControlCapability: require("./HighResolutionManualControlCapability"),
     KeyLockCapability: require("./KeyLockCapability"),
