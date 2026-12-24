@@ -25,6 +25,7 @@ module.exports = {
     MideaEmergencyLightControlCapability: require("./MideaEmergencyLightControlCapability"),
     MideaFanSpeedControlCapabilityV1: require("./MideaFanSpeedControlCapabilityV1"),
     MideaFanSpeedControlCapabilityV2: require("./MideaFanSpeedControlCapabilityV2"),
+    MideaFurnitureOnMapControlCapability: require("./MideaFurnitureOnMapControlCapability"),
     MideaKeyLockCapabilityV1: require("./MideaKeyLockCapabilityV1"),
     MideaKeyLockCapabilityV2: require("./MideaKeyLockCapabilityV2"),
     MideaLocateCapabilityV1: require("./MideaLocateCapabilityV1"),

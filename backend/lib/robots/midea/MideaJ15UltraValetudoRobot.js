@@ -39,6 +39,7 @@ class MideaJ15UltraValetudoRobot extends MideaModernValetudoRobot {
             capabilities.MideaCarpetModeControlCapabilityV3,
             capabilities.MideaMapSegmentMaterialControlCapability,
             capabilities.MideaEmergencyLightControlCapability,
+            capabilities.MideaFurnitureOnMapControlCapability,
             capabilities.MideaMapAnnotationsCapability,
             capabilities.MideaCleanRouteControlCapability,
             capabilities.MideaMopDockMopDryingTimeControlCapability,
@@ -92,7 +93,6 @@ class MideaJ15UltraValetudoRobot extends MideaModernValetudoRobot {
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.CURTAIN_RECOGNITION),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.BRIDGE_BOOST),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.SCENE_OBJECT_RECOGNITION),
-                quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.SCENE_OBJECTS_ON_MAP),
             ]
         }));
 

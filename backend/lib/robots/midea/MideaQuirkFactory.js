@@ -885,24 +885,6 @@ class MideaQuirkFactory {
                         }).toHexString());
                     }
                 });
-            case MideaQuirkFactory.KNOWN_QUIRKS.SCENE_OBJECTS_ON_MAP:
-                return new Quirk({
-                    id: id,
-                    title: "Furniture and Doors on the Map",
-                    description: "Show the doors and furniture the robot recognizes on the map, like obstacles. When off, they are only written to the log. Applies from the next map update.",
-                    options: ["off", "on"],
-                    getter: async () => {
-                        return this.robot.mapParser.showSceneObjects ? "on" : "off";
-                    },
-                    setter: async (value) => {
-                        if (value !== "off" && value !== "on") {
-                            throw new Error(`Invalid furniture and doors on the map value: ${value}`);
-                        }
-
-                        this.robot.mapParser.showSceneObjects = value === "on";
-                        this.robot.sceneObjectsOnMapStore.set({enabled: value === "on"});
-                    }
-                });
             default:
                 throw new Error(`There's no quirk with id ${id}`);
         }
@@ -926,7 +908,6 @@ MideaQuirkFactory.KNOWN_QUIRKS = {
     CURTAIN_RECOGNITION: "401ad527-f4b9-41e6-99ee-007463ed3589",
     BRIDGE_BOOST: "17d539ff-51d3-49be-8b9e-29aa1e9c8d39",
     SCENE_OBJECT_RECOGNITION: "760c6bad-757c-419c-8902-087b6be3f77f",
-    SCENE_OBJECTS_ON_MAP: "8a3e70b9-7aba-4406-bddc-b7ef633ed13c",
 };
 
 module.exports = MideaQuirkFactory;

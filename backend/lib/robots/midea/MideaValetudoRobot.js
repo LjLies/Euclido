@@ -589,6 +589,14 @@ class MideaValetudoRobot extends ValetudoRobot {
     }
 
     /**
+     * @param {boolean} enabled whether furniture and doors are drawn on the map, from the next map update on
+     */
+    setSceneObjectsOnMap(enabled) {
+        this.mapParser.showSceneObjects = enabled;
+        this.sceneObjectsOnMapStore.set({enabled: enabled});
+    }
+
+    /**
      * When the robot goes from docked straight to idle, it has left the dock without driving off it: either someone
      * picked it up or the dock lost power. Then the camera's fill light is turned on, until the status changes again.
      *

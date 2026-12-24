@@ -37,6 +37,7 @@ import {
     fetchSegments,
     fetchSpeakerVolumeState,
     fetchEmergencyLightState,
+    fetchFurnitureOnMapState,
     fetchStateAttributes,
     fetchSystemHostInfo,
     fetchSystemRuntimeInfo,
@@ -75,6 +76,7 @@ import {
     sendSpeakerTestCommand,
     sendSpeakerVolume,
     sendEmergencyLightLevel,
+    sendFurnitureOnMapState,
     sendSplitSegmentCommand,
     sendStartMappingPass,
     sendTimerCreation,
@@ -224,6 +226,7 @@ enum QueryKey {
     CarpetMode = "carpet_mode",
     SpeakerVolume = "speaker_volume",
     EmergencyLight = "emergency_light",
+    FurnitureOnMap = "furniture_on_map",
     VoicePackManagement = "voice_pack",
     SystemHostInfo = "system_host_info",
     SystemRuntimeInfo = "system_runtime_info",
@@ -1149,6 +1152,25 @@ export const useEmergencyLightMutation = () => {
             return sendEmergencyLightLevel(level).then(fetchEmergencyLightState);
         },
         onError: useOnCommandError(Capability.EmergencyLightControl)
+    });
+};
+
+export const useFurnitureOnMapQuery = () => {
+    return useQuery( {
+        queryKey: [QueryKey.FurnitureOnMap],
+        queryFn: fetchFurnitureOnMapState,
+
+        staleTime: Infinity
+    });
+};
+
+export const useFurnitureOnMapMutation = () => {
+    return useValetudoFetchingMutation({
+        queryKey: [QueryKey.FurnitureOnMap],
+        mutationFn: (enable: boolean) => {
+            return sendFurnitureOnMapState(enable).then(fetchFurnitureOnMapState);
+        },
+        onError: useOnCommandError(Capability.FurnitureOnMapControl)
     });
 };
 
