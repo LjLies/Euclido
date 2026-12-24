@@ -22,6 +22,8 @@ For example: `mkdir -p /userdata/sounds/objects` on the robot, then
 The list of obstacle names is in `backend/lib/robots/midea/MideaConst.js`.
 A missing file simply means no sound for that obstacle.
 
+Doors and furniture such as beds and sofas only play sounds while the "Furniture and Doors on the Map" quirk is on.
+
 `/oem/sound/objects` is also searched, but prefer `/userdata/sounds/objects`:
 space on `/oem` is limited, and `/oem/sound` is overwritten when the vendor app updates the robot's voice pack.
 
