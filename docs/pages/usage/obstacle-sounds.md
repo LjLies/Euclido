@@ -30,3 +30,4 @@ space on `/oem` is limited, and `/oem/sound` is overwritten when the vendor app 
 - Only obstacles that are new since Euclido started. The ones already on the map when it starts don't play.
 - At most one sound every 3 seconds, and the same obstacle at most once every 60 seconds.
 - They are played with the robot's own `mp3play.sh`, at the robot's volume.
+- Not during the robot's Do Not Disturb time, and not when Euclido can't read that time from the robot.
