@@ -183,7 +183,7 @@ export function getFriendlyStatName(stat: ValetudoDataPoint) : string {
         case "count":
             return "Count";
         case "water":
-            return "Water (estimate)";
+            return "Water";
     }
 }
 
