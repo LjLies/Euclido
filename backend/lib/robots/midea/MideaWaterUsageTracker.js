@@ -17,8 +17,13 @@ const MAX_READ_ATTEMPTS = 3;
 const FLOW_KEY = "water_pump_flow";
 const ROBOT_FILL_KEY = "supply_water_robot_status";
 const ROBOT_FILL_ACTIVE = 1;
-const LINE_REGEX = /^[A-Z]\d{4} (\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)\s.*\b(water_pump_flow|supply_water_robot_status):(\d+)(?:->(\d+))?/;
+const DOCK_SUPPLY_KEY = "supply_station_status";
+const DOCK_SUPPLY_ACTIVE = 1;
+const KEYS = [FLOW_KEY, ROBOT_FILL_KEY, DOCK_SUPPLY_KEY];
+const LINE_REGEX = /^[A-Z]\d{4} (\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)\s.*\b(water_pump_flow|supply_water_robot_status|supply_station_status):(\d+)(?:->(\d+))?/;
 const SECONDS_PER_DAY = 24 * 60 * 60;
+// The wash before a job takes about three minutes. The job's time and area are reset only after the robot left the dock
+const MAX_PRE_WASH_AGE = 8 * 60 * 1000; // ms
 // While the pump runs, the rate changes every few seconds. A longer gap means that something is missing in between
 const MAX_READING_GAP = 120; // seconds
 
@@ -71,6 +76,10 @@ class MideaWaterUsageTracker {
         this.lastReading = stored.lastReading;
         /** @private @type {number|undefined} time of day at which the ongoing fill of the robot's own tank started */
         this.robotFillStart = stored.robotFillStart;
+        /** @private @type {{rawTotal: number, robotFillTotal: number}|undefined} the totals before the dock last started its pump */
+        this.lastSupplyStart = undefined;
+        /** @private @type {{rawTotal: number, robotFillTotal: number, timestamp: number}|undefined} the totals before the last wash that filled the robot's own tank */
+        this.lastWashWithRobotFill = undefined;
 
         /** @private */
         this.readAttempts = 0;
@@ -132,7 +141,8 @@ class MideaWaterUsageTracker {
     }
 
     /**
-     * The robot resets the time and area of a job when the next one starts, which happens before the first mop wash
+     * The robot resets the time and area of a job when it starts cleaning for the next one. If that one began with a mop
+     * wash, it's already over by then, but still belongs to the new job
      *
      * @param {{time?: number, area?: number}} jobStatistics
      */
@@ -145,12 +155,26 @@ class MideaWaterUsageTracker {
 
         if (this.lastJobStatistics.time < previous.time || this.lastJobStatistics.area < previous.area) {
             await this.pendingUpdate;
-            await this.update(); // Whatever has been logged up to now still belongs to the previous job
+            await this.update();
 
-            this.rawTotalAtJobStart = this.rawTotal;
-            this.robotFillTotalAtJobStart = this.robotFillTotal;
+            const preWash = this.getPreWash();
+
+            this.rawTotalAtJobStart = preWash?.rawTotal ?? this.rawTotal;
+            this.robotFillTotalAtJobStart = preWash?.robotFillTotal ?? this.robotFillTotal;
             this.persist();
         }
+    }
+
+    /**
+     * Unlike the washes before and during a job, the one at its end and manual ones don't fill the robot's own tank
+     *
+     * @private
+     * @returns {{rawTotal: number, robotFillTotal: number}|undefined}
+     */
+    getPreWash() {
+        const wash = this.lastWashWithRobotFill;
+
+        return wash && performance.now() - wash.timestamp < MAX_PRE_WASH_AGE ? wash : undefined;
     }
 
     /**
@@ -193,6 +217,8 @@ class MideaWaterUsageTracker {
             // The logs are gone after a reboot
             this.lastReading = undefined;
             this.robotFillStart = undefined;
+            this.lastSupplyStart = undefined;
+            this.lastWashWithRobotFill = undefined;
         }
 
         for (const file of files.slice(startIndex)) {
@@ -280,8 +306,8 @@ class MideaWaterUsageTracker {
             remainder = data.subarray(end);
             endOffset += end;
 
-            // The two are evaluated independently of each other, so their relative order doesn't matter
-            for (const key of [FLOW_KEY, ROBOT_FILL_KEY]) {
+            const found = [];
+            for (const key of KEYS) {
                 const marker = `${key}:`;
                 let markerIndex = data.indexOf(marker);
 
@@ -291,12 +317,18 @@ class MideaWaterUsageTracker {
                     const reading = MideaWaterUsageTracker.PARSE_LINE(data.toString("latin1", lineStart, lineEnd));
 
                     if (reading?.key === key) {
-                        readings.push(reading);
+                        found.push({position: lineStart, reading: reading});
                     }
 
                     markerIndex = data.indexOf(marker, lineEnd);
                 }
             }
+
+            found.sort((a, b) => {
+                return a.position - b.position;
+            }).forEach(({reading}) => {
+                readings.push(reading);
+            });
         };
 
         if (isCompressed) {
@@ -326,6 +358,12 @@ class MideaWaterUsageTracker {
             this.addRobotFillReading(reading);
 
             return;
+        } else if (reading.key === DOCK_SUPPLY_KEY) {
+            if (reading.value === DOCK_SUPPLY_ACTIVE) {
+                this.lastSupplyStart = {rawTotal: this.rawTotal, robotFillTotal: this.robotFillTotal};
+            }
+
+            return;
         }
 
         if (this.lastReading) {
@@ -348,6 +386,11 @@ class MideaWaterUsageTracker {
     addRobotFillReading(reading) {
         if (reading.value === ROBOT_FILL_ACTIVE) {
             this.robotFillStart = this.robotFillStart ?? reading.timeOfDay;
+
+            // Such a wash begins with a first short supply, which is directly followed by the fill
+            if (reading.previousValue !== undefined && this.lastSupplyStart) {
+                this.lastWashWithRobotFill = {...this.lastSupplyStart, timestamp: performance.now()};
+            }
         } else if (this.robotFillStart !== undefined) {
             const duration = MideaWaterUsageTracker.GET_GAP(this.robotFillStart, reading.timeOfDay);
 

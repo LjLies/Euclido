@@ -210,7 +210,36 @@ describe("MideaWaterUsageTracker", () => {
         assert.ok(Math.abs(estimatedTotal - weighedTotal) / weighedTotal < 0.01);
     });
 
-    it("counts per job, including the wash that follows right after the start", async () => {
+    it("includes the wash before a job, but not the ones after the previous one", async () => {
+        const washes = fs.readFileSync(path.join(__dirname, "res/water_weighed.log")).toString().split(/^# .*\n/m).slice(1);
+        const [endOfJob, preWash, manualWash, selfCleaning, nextPreWash] = washes;
+
+        write(FILE, endOfJob);
+        const tracker = createTracker();
+        await tracker.handleJobStatistics({time: 30, area: 40});
+
+        append(FILE, preWash);
+        await tracker.handleJobStatistics({time: 0, area: 0}); // only now that the robot has left the dock
+        assert.ok(Math.abs(tracker.getCurrent() - 222) < 5);
+
+        append(FILE, manualWash + selfCleaning);
+        await tracker.update();
+        await tracker.handleJobStatistics({time: 5, area: 4});
+        assert.ok(Math.abs(tracker.getCurrent() - (222 + 344 + 377)) < 5);
+
+        append(FILE, nextPreWash);
+        await tracker.update();
+        await tracker.handleJobStatistics({time: 1, area: 0});
+        assert.ok(Math.abs(tracker.getCurrent() - 227) < 5);
+
+        // A job without a wash before it
+        tracker.lastWashWithRobotFill.timestamp -= 60 * 60 * 1000;
+        append(FILE, manualWash);
+        await tracker.handleJobStatistics({time: 0, area: 0});
+        assert.strictEqual(tracker.getCurrent(), 0);
+    });
+
+    it("keeps the water of the current job when restarting", async () => {
         const secondWash = LINES.findIndex(line => {
             return line.startsWith("I1230 13:05");
         });
@@ -221,17 +250,14 @@ describe("MideaWaterUsageTracker", () => {
         await tracker.handleJobStatistics({time: 31});
         await tracker.handleJobStatistics({});
 
-        // The first wash hasn't been read yet, but still belongs to the previous job
         await tracker.handleJobStatistics({time: 0, area: 0});
-        assert.ok(tracker.getTotal() > 0);
-        assert.strictEqual(tracker.getCurrent(), 0);
 
         append(FILE, LINES.slice(secondWash).join("\n"));
         await tracker.update();
         await tracker.handleJobStatistics({time: 20, area: 25});
 
         tracker = createTracker();
-        assert.ok(Math.abs(tracker.getCurrent() - ((RAW_TOTAL - 200.9) * 0.88 + (ROBOT_FILLS - 1) * 33)) < 1);
+        assert.ok(Math.abs(tracker.getCurrent() - (RAW_TOTAL * 0.88 + ROBOT_FILLS * 33)) < 1);
         assertRaw(tracker, RAW_TOTAL);
     });
 });
