@@ -29,10 +29,13 @@ Eureka J15 Pro Ultra and pushes through `https://github.com/LjLies/Euclido`.
 
 ## Releases
 
-- Release numbers use Valetudo's format, `YYYY.MM.N` (year, month, then 0, 1, … within the month). A release is a
-  `chore(release): YYYY.MM.N` commit that sets the version in `package.json` and `package-lock.json`, then a GitHub
-  release tagged with exactly that version. Publishing it runs the release workflow, which uploads the binaries and
-  the manifest that the updater's Release channel reads.
+- Release numbers use Valetudo's format, `YYYY.MM.N` (year, month, then 0, 1, … within the month). A release starts
+  with a `chore(release): YYYY.MM.N` commit that sets the version in `package.json` and `package-lock.json`, and
+  replaces `.github/release_notes.md`, whose first line names the version.
+- Then the maintainer runs the Release workflow on `master`. It creates a draft release with the binaries and the
+  manifest that the updater's Release channel reads. Publishing the draft creates the tag.
+- Releases are immutable: after publishing, no file can be added or replaced, and a version number can't be used
+  again, even if its release is deleted. So never publish a release that wasn't created by the workflow.
 - Upstream's tags use the same format, so fetch upstream with `--no-tags` and never push its tags here, or they
   could clash with Euclido's own.
 
