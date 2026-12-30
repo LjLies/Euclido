@@ -12,6 +12,8 @@ Euclido couldn't exist without Valetudo, nor without [Dennis Giese](https://dont
 For Eureka (Midea) J15 robots:
 - **Personalized mode and room settings**: passes, mode, fan speed, water usage and route for each room,
   plus a cleaning order that applies to every cleanup of several rooms (Room Settings in the menu).
+- **Smart mode** without the vendor cloud: it uses the same room settings, always mops, and picks the room order itself.
+  With the **Mop Wash After Every Room** quirk, the robot washes its mop pads after each room.
 - **Curtains and thresholds** as map annotations, so the robot knows where it can pass.
 - A **Curtain Recognition** switch next to the existing Threshold Recognition one (its effect on the J15 Pro Ultra is still unknown).
 - **Obstacle names** for all the object types the robot can report, and **obstacle sounds**: an MP3 of your choice

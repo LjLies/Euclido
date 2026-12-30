@@ -434,8 +434,9 @@ const SegmentCleaningSettings = (): React.ReactElement => {
                     />
 
                     <Typography variant="body2" sx={{marginTop: "1rem", marginBottom: "1rem"}}>
-                        The order applies to every cleanup of several rooms. The other settings only apply in the
-                        Personalized operation mode. Changes are saved automatically.
+                        The order applies to every cleanup of several rooms, except in the Smart operation mode, where the
+                        robot picks the order itself. The other settings only apply in the Personalized and Smart
+                        operation modes. In Smart, the robot always mops. Changes are saved automatically.
                     </Typography>
 
                     <Grid2 container direction="column">
