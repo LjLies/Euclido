@@ -45,6 +45,7 @@ export enum Capability {
     SpeakerTest = "SpeakerTestCapability",
     SpeakerVolumeControl = "SpeakerVolumeControlCapability",
     EmergencyLightControl = "EmergencyLightControlCapability",
+    FurnitureOnMapControl = "FurnitureOnMapControlCapability",
     WaterFilterControl = "WaterFilterControlCapability",
     TotalStatistics = "TotalStatisticsCapability",
     VoicePackManagement = "VoicePackManagementCapability",

@@ -37,6 +37,7 @@ import {
     fetchSegments,
     fetchSpeakerVolumeState,
     fetchEmergencyLightState,
+    fetchFurnitureOnMapState,
     fetchWaterFilterState,
     fetchStateAttributes,
     fetchSystemHostInfo,
@@ -76,6 +77,7 @@ import {
     sendSpeakerTestCommand,
     sendSpeakerVolume,
     sendEmergencyLightLevel,
+    sendFurnitureOnMapState,
     sendWaterFilterCapacity,
     sendSplitSegmentCommand,
     sendStartMappingPass,
@@ -226,6 +228,7 @@ enum QueryKey {
     CarpetMode = "carpet_mode",
     SpeakerVolume = "speaker_volume",
     EmergencyLight = "emergency_light",
+    FurnitureOnMap = "furniture_on_map",
     WaterFilter = "water_filter",
     VoicePackManagement = "voice_pack",
     SystemHostInfo = "system_host_info",
@@ -1155,12 +1158,31 @@ export const useEmergencyLightMutation = () => {
     });
 };
 
+export const useFurnitureOnMapQuery = () => {
+    return useQuery( {
+        queryKey: [QueryKey.FurnitureOnMap],
+        queryFn: fetchFurnitureOnMapState,
+
+        staleTime: Infinity
+    });
+};
+
 export const useWaterFilterStateQuery = () => {
     return useQuery( {
         queryKey: [QueryKey.WaterFilter],
         queryFn: fetchWaterFilterState,
 
         staleTime: Infinity
+    });
+};
+
+export const useFurnitureOnMapMutation = () => {
+    return useValetudoFetchingMutation({
+        queryKey: [QueryKey.FurnitureOnMap],
+        mutationFn: (enable: boolean) => {
+            return sendFurnitureOnMapState(enable).then(fetchFurnitureOnMapState);
+        },
+        onError: useOnCommandError(Capability.FurnitureOnMapControl)
     });
 };
 
