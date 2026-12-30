@@ -16,7 +16,7 @@ const MSmartPacket = require("../../msmart/MSmartPacket");
  * room. This answers with each room's own settings from room_cfg.
  *
  * The values are sent on the scales of 0x2B. The robot's log shows it applying the fan and water values room by room.
- * Whether it also uses the route and the number of passes is not known.
+ * Its planner also gets each room's route and number of passes.
  * The settings have no mode field, so rooms set to vacuum only are sent with water level 0.
  */
 class MideaSmartModeRoomInfo {
