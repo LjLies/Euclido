@@ -799,7 +799,7 @@ class MideaQuirkFactory {
                 return new Quirk({
                     id: id,
                     title: "Mop Wash After Every Room",
-                    description: "In the Smart operation mode, wash the mop pads after every room. Rooms with very little mopped floor (about 1 m²) may not trigger a wash. In the other modes, this may make the robot mop a room again when the water looks dirty, on models with a dirty-water sensor. Untested on the J15 Max Ultra, where it may not work correctly.",
+                    description: "In the Smart operation mode, wash the mop pads after every room, and between passes. The robot also does this after the last room, then briefly returns there before it finishes the job. Rooms with very little mopped floor (about 1 m²) may not trigger a wash. In the other modes, this may make the robot mop a room again when the water looks dirty, on models with a dirty-water sensor. Untested on the J15 Max Ultra, where it may not work correctly.",
                     options: ["off", "on"],
                     getter: async () => {
                         const response = await this.robot.sendCommand(new MSmartPacket({
