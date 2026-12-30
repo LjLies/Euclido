@@ -26,7 +26,8 @@ class ValetudoDataPoint extends SerializableEntity {
 ValetudoDataPoint.TYPES = Object.freeze({
     COUNT: "count",
     TIME: "time", //in seconds
-    AREA: "area" //in cm²
+    AREA: "area", //in cm²
+    WATER: "water" //in ml
 });
 
 module.exports = ValetudoDataPoint;

@@ -69,6 +69,9 @@ This capability enables you to configure Virtual Walls + Restricted Zones.
 
 This capability enables you to view and reset the status of the consumables of your robot.
 
+The Eureka J15 Pro Ultra doesn't report any consumables. There, it's about the filter set with the
+[WaterFilterControlCapability](#WaterFilterControlCapability), and empty without one.
+
 ## CurrentStatisticsCapability
 
 This capability provides statistics such as covered area or runtime of the current or most recent cleanup job.
@@ -245,9 +248,21 @@ This capability enables you to control the volume of the integrated speaker of t
 This capability provides all-time statistics such as covered area, cleanup count or total runtime.
 Depending on your robot, these might not survive a factory reset.
 
+On the Eureka J15 Pro Ultra, it shows how much water the dock has used. Euclido adds this up from the flow rate that
+the dock measures, starting when it first runs on the robot, so take it as an estimate.
+
 ## VoicePackManagementCapability
 
 This capability enables you to change and upload new voice packs to the robot.
+
+## WaterFilterControlCapability
+
+This capability is for a filter you put the dock's clean water through before filling the tank, such as an ion exchange
+cartridge against limescale. The robot doesn't know about it.
+
+Enter how many liters the filter lasts in the Euclido options, and the ConsumableMonitoringCapability will show how many
+of them are left, based on the estimated amount of water the dock has used. Counting starts at that moment, and again when
+you reset the consumable after replacing the filter. Changing the number of liters later doesn't affect how much counts as used.
 
 ## WaterUsageControlCapability
 

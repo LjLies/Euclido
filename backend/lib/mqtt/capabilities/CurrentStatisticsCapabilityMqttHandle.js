@@ -106,6 +106,44 @@ class CurrentStatisticsCapabilityMqttHandle extends CapabilityMqttHandle {
                         })
                     );
                     break;
+                case ValetudoDataPoint.TYPES.WATER:
+                    this.registerChild(
+                        new PropertyMqttHandle({
+                            parent: this,
+                            controller: this.controller,
+                            topicName: "water",
+                            friendlyName: "Current Statistics Water",
+                            datatype: DataType.FLOAT,
+                            unit: Unit.LITER,
+                            getter: async () => {
+                                return this.controller.hassAnchorProvider.getAnchor(
+                                    HassAnchor.ANCHOR.CURRENT_STATISTICS_WATER
+                                ).getValue();
+                            },
+                            helpText: "This handle returns the estimated current water usage in liters"
+                        }).also((prop) => {
+                            this.controller.withHass((hass => {
+                                prop.attachHomeAssistantComponent(
+                                    new InLineHassComponent({
+                                        hass: hass,
+                                        robot: this.robot,
+                                        name: this.capability.getType() + "_water",
+                                        friendlyName: "Current Statistics Water",
+                                        componentType: ComponentType.SENSOR,
+                                        autoconf: {
+                                            state_topic: prop.getBaseTopic(),
+                                            icon: "mdi:water",
+                                            entity_category: EntityCategory.DIAGNOSTIC,
+                                            unit_of_measurement: Unit.LITER,
+                                            device_class: DeviceClass.WATER,
+                                            state_class: StateClass.TOTAL_INCREASING
+                                        }
+                                    })
+                                );
+                            }));
+                        })
+                    );
+                    break;
             }
         });
     }
@@ -117,7 +155,9 @@ class CurrentStatisticsCapabilityMqttHandle extends CapabilityMqttHandle {
             const anchorId = DATA_POINT_TYPE_TO_ANCHOR_ID_MAPPING[point.type];
 
             if (anchorId) {
-                await this.controller.hassAnchorProvider.getAnchor(anchorId).post(point.value);
+                await this.controller.hassAnchorProvider.getAnchor(anchorId).post(
+                    point.type === ValetudoDataPoint.TYPES.WATER ? point.value / 1000 : point.value
+                );
             } else {
                 Logger.warn(`No anchor found for CurrentStatistics DataPointType ${point.type}`);
             }
@@ -130,6 +170,7 @@ class CurrentStatisticsCapabilityMqttHandle extends CapabilityMqttHandle {
 const DATA_POINT_TYPE_TO_ANCHOR_ID_MAPPING = {
     [ValetudoDataPoint.TYPES.TIME]: HassAnchor.ANCHOR.CURRENT_STATISTICS_TIME,
     [ValetudoDataPoint.TYPES.AREA]: HassAnchor.ANCHOR.CURRENT_STATISTICS_AREA,
+    [ValetudoDataPoint.TYPES.WATER]: HassAnchor.ANCHOR.CURRENT_STATISTICS_WATER,
 };
 
 CurrentStatisticsCapabilityMqttHandle.OPTIONAL = true;

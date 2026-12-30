@@ -13,7 +13,8 @@
             "enum": [
               "time",
               "area",
-              "count"
+              "count",
+              "water"
             ]
           },
           "value": {

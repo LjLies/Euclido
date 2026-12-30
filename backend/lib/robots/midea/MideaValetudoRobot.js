@@ -83,6 +83,8 @@ class MideaValetudoRobot extends ValetudoRobot {
                 this.playObstacleSound(name);
             };
         }
+        /** @type {import("./MideaWaterUsageTracker")|undefined} only on models where the dock is known to measure it */
+        this.waterUsageTracker = undefined;
         this.mapUpdateDebounceTimeout = null;
         this.activeMapUpdateCount = 0;
         this.mapUpdateStats = MideaValetudoRobot.EMPTY_MAP_UPDATE_STATS();
@@ -161,6 +163,8 @@ class MideaValetudoRobot extends ValetudoRobot {
             this.mapUpdateDebounceTimeout = null;
         }
 
+        await this.waterUsageTracker?.stop();
+
         if (this.dummycloud) {
             await this.dummycloud.shutdown();
         }
@@ -180,6 +184,8 @@ class MideaValetudoRobot extends ValetudoRobot {
             }
 
             Logger.info(`Firmware Version: ${this.getFirmwareVersion() ?? "unknown"}`);
+
+            this.waterUsageTracker?.start();
         }
     }
 
@@ -368,6 +374,9 @@ class MideaValetudoRobot extends ValetudoRobot {
         if (data.work_time !== undefined) {
             this.capabilities[capabilities.MideaCurrentStatisticsCapability.TYPE].currentStatistics.time = data.work_time * 60;
         }
+        this.waterUsageTracker?.handleJobStatistics({time: data.work_time, area: data.work_area}).catch(e => {
+            Logger.warn("Error while handling job statistics for the water usage", e);
+        });
 
         if (data.station_work_status !== undefined) {
             this.state.upsertFirstMatchingAttribute(new entities.state.attributes.DockStatusStateAttribute({

@@ -48,7 +48,8 @@ ValetudoConsumable.SUB_TYPE = Object.freeze({
     SIDE_RIGHT: "side_right",
     DOCK: "dock",
     SENSOR: "sensor",
-    WHEEL: "wheel"
+    WHEEL: "wheel",
+    WATER: "water"
 });
 
 /**
@@ -58,7 +59,8 @@ ValetudoConsumable.SUB_TYPE = Object.freeze({
  */
 ValetudoConsumable.UNITS = Object.freeze({
     MINUTES: "minutes",
-    PERCENT: "percent"
+    PERCENT: "percent",
+    LITERS: "liters"
 });
 
 
