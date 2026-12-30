@@ -11,6 +11,8 @@ I1230 12:47:54.578470   673] [Data] _procStationWashData - water_pump_flow:263->
 I1230 12:47:55.511504   673] [Data] _procStationWashData - water_pump_flow:261->263
 I1230 12:47:57.499394   673] [Data] _procStationWashData - supply_station_status:1->255
 I1230 12:47:57.499521   673] [Data] _procStationWashData - water_pump_flow:263->0
+I1230 12:48:00.043663   673] [Data] _procStationWashData - supply_water_robot_status:0->1
+I1230 12:48:30.105545   673] [Data] _procStationWashData - supply_water_robot_status:1->0
 I1230 12:48:30.302470   673] [Data] _procStationWashData - supply_station_status:255->1
 I1230 12:48:31.441694   673] [Data] _procStationWashData - water_pump_flow:0->13
 I1230 12:48:32.397276   673] [Data] _procStationWashData - supply_station_status:1->255
@@ -46,6 +48,8 @@ I1230 12:49:18.427276   673] [Data] _procStationWashData - water_pump_flow:0->13
 I1230 12:49:19.411666   673] [Data] _procStationWashData - water_pump_flow:13->0
 I1230 12:49:29.239737   673] [Data] _procStationWashData - supply_station_status:1->2
 I1230 12:49:29.506767   673] [Data] _procStationWashData - supply_station_status:2->255
+I1230 12:50:39.896363   673] [Data] _procStationWashData - supply_water_robot_status:0->2
+I1230 12:50:40.099195   673] [Data] _procStationWashData - supply_water_robot_status:2->0
 I1230 12:50:40.404060   673] [Data] _procStationWashData - supply_station_status:255->0
 I1230 13:05:03.972990   673] [Data] _procStationWashData - supply_station_status:0->1
 I1230 13:05:06.862323   673] [Data] _procStationWashData - water_pump_flow:0->208
@@ -59,6 +63,8 @@ I1230 13:05:14.924702   673] [Data] _procStationWashData - water_pump_flow:266->
 I1230 13:05:15.977237   673] [Data] _procStationWashData - water_pump_flow:263->266
 I1230 13:05:16.926856   673] [Data] _procStationWashData - supply_station_status:1->255
 I1230 13:05:16.927011   673] [Data] _procStationWashData - water_pump_flow:266->0
+I1230 13:05:19.587642   673] [Data] _procStationWashData - supply_water_robot_status:0->1
+I1230 13:05:49.580580   673] [Data] _procStationWashData - supply_water_robot_status:1->0
 I1230 13:05:49.870458   673] [Data] _procStationWashData - supply_station_status:255->1
 I1230 13:05:51.070608   673] [Data] _procStationWashData - water_pump_flow:0->13
 I1230 13:05:51.782614   673] [Data] _procStationWashData - supply_station_status:1->2
@@ -121,6 +127,9 @@ I1230 13:22:30.095229   673] [Data] _procStationWashData - water_pump_flow:269->
 I1230 13:22:31.109196   673] [Data] _procStationWashData - water_pump_flow:266->269
 I1230 13:22:34.063815   673] [Data] _procStationWashData - supply_station_status:1->255
 I1230 13:22:34.063971   673] [Data] _procStationWashData - water_pump_flow:269->0
+I1230 13:22:36.559753   673] [Data] _procStationWashData - supply_water_robot_status:0->1
+I1230 13:23:06.476017   673] [Data] _procStationWashData - supply_water_robot_status:1->2
+I1230 13:23:06.658627   673] [Data] _procStationWashData - supply_water_robot_status:2->255
 I1230 13:23:07.043788   673] [Data] _procStationWashData - supply_station_status:255->1
 I1230 13:23:07.948607   673] [Data] _procStationWashData - water_pump_flow:0->13
 I1230 13:23:08.862030   673] [Data] _procStationWashData - supply_station_status:1->2
@@ -168,6 +177,7 @@ I1230 13:24:34.965273   673] [Data] _procStationWashData - water_pump_flow:13->0
 I1230 13:24:46.086499   673] [Data] _procStationWashData - water_pump_flow:0->13
 I1230 13:24:46.999132   673] [Data] _procStationWashData - water_pump_flow:13->0
 I1230 13:24:47.968812   673] [Data] _procStationWashData - supply_station_status:1->255
+I1230 13:25:53.724922   673] [Data] _procStationWashData - supply_water_robot_status:255->0
 I1230 13:25:54.131794   673] [Data] _procStationWashData - supply_station_status:255->0
 I1230 13:43:40.175526   673] [Data] _procStationWashData - supply_station_status:0->1
 I1230 13:43:41.164582   673] [Data] _procStationWashData - water_pump_flow:0->13
@@ -184,6 +194,9 @@ I1230 13:43:53.233560   673] [Data] _procStationWashData - supply_station_status
 I1230 13:43:53.233891   673] [Data] _procStationWashData - water_pump_flow:269->272
 I1230 13:43:53.377391   673] [Data] _procStationWashData - supply_station_status:2->255
 I1230 13:43:53.378335   673] [Data] _procStationWashData - water_pump_flow:272->0
+I1230 13:43:56.011308   673] [Data] _procStationWashData - supply_water_robot_status:0->1
+I1230 13:44:26.032974   673] [Data] _procStationWashData - supply_water_robot_status:1->2
+I1230 13:44:26.176796   673] [Data] _procStationWashData - supply_water_robot_status:2->255
 I1230 13:44:26.435658   673] [Data] _procStationWashData - supply_station_status:255->1
 I1230 13:44:27.516331   673] [Data] _procStationWashData - water_pump_flow:0->13
 I1230 13:44:28.426915   673] [Data] _procStationWashData - supply_station_status:1->2
@@ -212,6 +225,8 @@ I1230 13:45:53.663638   673] [Data] _procStationWashData - water_pump_flow:0->13
 I1230 13:45:54.636734   673] [Data] _procStationWashData - water_pump_flow:13->0
 I1230 13:46:07.536056   673] [Data] _procStationWashData - supply_station_status:1->2
 I1230 13:46:07.680028   673] [Data] _procStationWashData - supply_station_status:2->255
+I1230 13:47:13.207618   673] [Data] _procStationWashData - supply_water_robot_status:255->2
+I1230 13:47:13.413822   673] [Data] _procStationWashData - supply_water_robot_status:2->0
 I1230 13:47:13.612389   673] [Data] _procStationWashData - supply_station_status:255->0
 I1230 14:08:20.149878   673] [Data] _procStationWashData - supply_station_status:0->1
 I1230 14:08:21.020855   673] [Data] _procStationWashData - water_pump_flow:0->13

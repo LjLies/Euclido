@@ -14,15 +14,20 @@ const POLL_INTERVAL = 60 * 1000; // ms
 const NO_DATA_WARNING_DELAY = 60 * 60 * 1000; // ms
 const MAX_READ_ATTEMPTS = 3;
 
-const FLOW_MARKER = "water_pump_flow:";
-const FLOW_LINE_REGEX = /^[A-Z]\d{4} (\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)\s.*\bwater_pump_flow:(\d+)(?:->(\d+))?/;
+const FLOW_KEY = "water_pump_flow";
+const ROBOT_FILL_KEY = "supply_water_robot_status";
+const ROBOT_FILL_ACTIVE = 1;
+const LINE_REGEX = /^[A-Z]\d{4} (\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)\s.*\b(water_pump_flow|supply_water_robot_status):(\d+)(?:->(\d+))?/;
 const SECONDS_PER_DAY = 24 * 60 * 60;
 // While the pump runs, the rate changes every few seconds. A longer gap means that something is missing in between
 const MAX_READING_GAP = 120; // seconds
 
 // The flow rate seems to be in ml/min, but reads higher than what leaves the clean water tank.
-// Weighing the tank before and after a mop wash gave 368 g where the reported rate adds up to 417 ml
+// Weighing the tank around four mop washes and dock self-cleanings gave 1458 g where the reported rate adds up to 1653 ml
 const CALIBRATION_FACTOR = 0.88;
+// While the dock fills the robot's own tank, the flow rate reads 0. That always takes 30 seconds.
+// Two weighed washes that included it used 32 g and 33 g more than the flow rate explains
+const ROBOT_FILL_RATE = 33 / 30; // ml per second
 
 /**
  * Estimates how much water the dock has used.
@@ -54,12 +59,18 @@ class MideaWaterUsageTracker {
         this.rawTotal = stored.rawTotal ?? 0;
         /** @private rawTotal at the start of the current or most recent job */
         this.rawTotalAtJobStart = stored.rawTotalAtJobStart ?? 0;
+        /** @private seconds spent filling the robot's own tank */
+        this.robotFillTotal = stored.robotFillTotal ?? 0;
+        /** @private robotFillTotal at the start of the current or most recent job */
+        this.robotFillTotalAtJobStart = stored.robotFillTotalAtJobStart ?? 0;
         /** @private */
         this.lastJobStatistics = stored.lastJobStatistics ?? {};
         /** @private @type {{bootId: string, file: string, offset: number}|undefined} */
         this.position = stored.position;
         /** @private @type {{timeOfDay: number, rate: number}|undefined} */
         this.lastReading = stored.lastReading;
+        /** @private @type {number|undefined} time of day at which the ongoing fill of the robot's own tank started */
+        this.robotFillStart = stored.robotFillStart;
 
         /** @private */
         this.readAttempts = 0;
@@ -107,14 +118,17 @@ class MideaWaterUsageTracker {
      * @returns {number} ml
      */
     getTotal() {
-        return Math.round(this.rawTotal * CALIBRATION_FACTOR);
+        return Math.round(this.rawTotal * CALIBRATION_FACTOR + this.robotFillTotal * ROBOT_FILL_RATE);
     }
 
     /**
      * @returns {number} ml since the start of the current or most recent job
      */
     getCurrent() {
-        return Math.round((this.rawTotal - this.rawTotalAtJobStart) * CALIBRATION_FACTOR);
+        return Math.round(
+            (this.rawTotal - this.rawTotalAtJobStart) * CALIBRATION_FACTOR +
+            (this.robotFillTotal - this.robotFillTotalAtJobStart) * ROBOT_FILL_RATE
+        );
     }
 
     /**
@@ -134,6 +148,7 @@ class MideaWaterUsageTracker {
             await this.update(); // Whatever has been logged up to now still belongs to the previous job
 
             this.rawTotalAtJobStart = this.rawTotal;
+            this.robotFillTotalAtJobStart = this.robotFillTotal;
             this.persist();
         }
     }
@@ -164,6 +179,7 @@ class MideaWaterUsageTracker {
         const bootId = this.getBootId();
         const files = await this.listLogFiles();
         const rawTotalBefore = this.rawTotal;
+        const robotFillTotalBefore = this.robotFillTotal;
 
         let startIndex = 0;
         if (this.position?.bootId === bootId) {
@@ -176,6 +192,7 @@ class MideaWaterUsageTracker {
         } else {
             // The logs are gone after a reboot
             this.lastReading = undefined;
+            this.robotFillStart = undefined;
         }
 
         for (const file of files.slice(startIndex)) {
@@ -184,7 +201,7 @@ class MideaWaterUsageTracker {
             let result;
 
             try {
-                result = await this.readFlowReadings(file.path, offset);
+                result = await this.readReadings(file.path, offset);
             } catch (e) {
                 // Might've just been compressed or deleted
                 this.readAttempts++;
@@ -205,7 +222,7 @@ class MideaWaterUsageTracker {
             this.position = {bootId: bootId, file: file.name, offset: result.endOffset};
         }
 
-        if (this.rawTotal !== rawTotalBefore) {
+        if (this.rawTotal !== rawTotalBefore || this.robotFillTotal !== robotFillTotalBefore) {
             this.persist();
         }
 
@@ -238,9 +255,9 @@ class MideaWaterUsageTracker {
      * @private
      * @param {string} filePath
      * @param {number} offset into the uncompressed data
-     * @returns {Promise<{readings: Array<{timeOfDay: number, rate: number, previousRate: number|undefined}>, endOffset: number}>}
+     * @returns {Promise<{readings: Array<WaterLogReading>, endOffset: number}>}
      */
-    async readFlowReadings(filePath, offset) {
+    async readReadings(filePath, offset) {
         const readings = [];
         const isCompressed = filePath.endsWith(".gz");
         const input = fs.createReadStream(filePath, {start: isCompressed ? 0 : offset});
@@ -263,17 +280,22 @@ class MideaWaterUsageTracker {
             remainder = data.subarray(end);
             endOffset += end;
 
-            let markerIndex = data.indexOf(FLOW_MARKER);
-            while (markerIndex !== -1 && markerIndex < end) {
-                const lineStart = data.lastIndexOf("\n", markerIndex) + 1;
-                const lineEnd = data.indexOf("\n", markerIndex);
-                const reading = MideaWaterUsageTracker.PARSE_LINE(data.toString("latin1", lineStart, lineEnd));
+            // The two are evaluated independently of each other, so their relative order doesn't matter
+            for (const key of [FLOW_KEY, ROBOT_FILL_KEY]) {
+                const marker = `${key}:`;
+                let markerIndex = data.indexOf(marker);
 
-                if (reading) {
-                    readings.push(reading);
+                while (markerIndex !== -1 && markerIndex < end) {
+                    const lineStart = data.lastIndexOf("\n", markerIndex) + 1;
+                    const lineEnd = data.indexOf("\n", markerIndex);
+                    const reading = MideaWaterUsageTracker.PARSE_LINE(data.toString("latin1", lineStart, lineEnd));
+
+                    if (reading?.key === key) {
+                        readings.push(reading);
+                    }
+
+                    markerIndex = data.indexOf(marker, lineEnd);
                 }
-
-                markerIndex = data.indexOf(FLOW_MARKER, lineEnd);
             }
         };
 
@@ -297,22 +319,44 @@ class MideaWaterUsageTracker {
 
     /**
      * @private
-     * @param {{timeOfDay: number, rate: number, previousRate: number|undefined}} reading
+     * @param {WaterLogReading} reading
      */
     addReading(reading) {
+        if (reading.key === ROBOT_FILL_KEY) {
+            this.addRobotFillReading(reading);
+
+            return;
+        }
+
         if (this.lastReading) {
-            // The log has no year, and the clock jumps when the robot gets the time from the network. Comparing only
-            // the time of day handles midnight and new year, and leaves jumps of either direction as an overly long gap
-            const gap = (reading.timeOfDay - this.lastReading.timeOfDay + SECONDS_PER_DAY) % SECONDS_PER_DAY;
+            const gap = MideaWaterUsageTracker.GET_GAP(this.lastReading.timeOfDay, reading.timeOfDay);
 
             if (gap <= MAX_READING_GAP) {
-                this.rawTotal += (reading.previousRate ?? this.lastReading.rate) * gap / 60;
+                this.rawTotal += (reading.previousValue ?? this.lastReading.rate) * gap / 60;
             }
         }
 
-        this.lastReading = {timeOfDay: reading.timeOfDay, rate: reading.rate};
+        this.lastReading = {timeOfDay: reading.timeOfDay, rate: reading.value};
         this.lastDataTimestamp = performance.now();
         this.noDataWarningLogged = false;
+    }
+
+    /**
+     * @private
+     * @param {WaterLogReading} reading
+     */
+    addRobotFillReading(reading) {
+        if (reading.value === ROBOT_FILL_ACTIVE) {
+            this.robotFillStart = this.robotFillStart ?? reading.timeOfDay;
+        } else if (this.robotFillStart !== undefined) {
+            const duration = MideaWaterUsageTracker.GET_GAP(this.robotFillStart, reading.timeOfDay);
+
+            if (duration <= MAX_READING_GAP) {
+                this.robotFillTotal += duration;
+            }
+
+            this.robotFillStart = undefined;
+        }
     }
 
     /**
@@ -322,31 +366,56 @@ class MideaWaterUsageTracker {
         this.store.set({
             rawTotal: this.rawTotal,
             rawTotalAtJobStart: this.rawTotalAtJobStart,
+            robotFillTotal: this.robotFillTotal,
+            robotFillTotalAtJobStart: this.robotFillTotalAtJobStart,
             lastJobStatistics: this.lastJobStatistics,
             position: this.position,
-            lastReading: this.lastReading
+            lastReading: this.lastReading,
+            robotFillStart: this.robotFillStart
         });
     }
 
     /**
      * @param {string} line
-     * @returns {{timeOfDay: number, rate: number, previousRate: number|undefined}|undefined}
+     * @returns {WaterLogReading|undefined}
      */
     static PARSE_LINE(line) {
-        const match = FLOW_LINE_REGEX.exec(line);
+        const match = LINE_REGEX.exec(line);
 
         if (!match) {
             return undefined;
         }
 
-        const isChange = match[5] !== undefined;
+        const isChange = match[6] !== undefined;
 
         return {
             timeOfDay: parseInt(match[1]) * 3600 + parseInt(match[2]) * 60 + parseFloat(match[3]),
-            rate: parseInt(isChange ? match[5] : match[4]),
-            previousRate: isChange ? parseInt(match[4]) : undefined
+            key: match[4],
+            value: parseInt(isChange ? match[6] : match[5]),
+            previousValue: isChange ? parseInt(match[5]) : undefined
         };
     }
+
+    /**
+     * The log has no year, and the clock jumps when the robot gets the time from the network. Comparing only the time
+     * of day handles midnight and new year, and leaves jumps of either direction as an overly long gap
+     *
+     * @private
+     * @param {number} from time of day in seconds
+     * @param {number} to time of day in seconds
+     * @returns {number} seconds
+     */
+    static GET_GAP(from, to) {
+        return (to - from + SECONDS_PER_DAY) % SECONDS_PER_DAY;
+    }
 }
+
+/**
+ * @typedef {object} WaterLogReading
+ * @property {number} timeOfDay in seconds
+ * @property {string} key
+ * @property {number} value
+ * @property {number|undefined} previousValue only if the line is about a change
+ */
 
 module.exports = MideaWaterUsageTracker;

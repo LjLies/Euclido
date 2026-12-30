@@ -10,6 +10,7 @@ const MideaWaterUsageTracker = require("../../../../lib/robots/midea/MideaWaterU
 const LOG = fs.readFileSync(path.join(__dirname, "res/water_flow.log")).toString();
 const LINES = LOG.split("\n");
 const RAW_TOTAL = 1461.4; // five mop washes: 200.9 + 277.1 + 279.7 + 286.4 + 417.3
+const ROBOT_FILLS = 4; // all but the last wash fill the robot's own tank for 30 seconds
 const FILE = "data.20261230-124000.log";
 const NEXT_FILE = "data.20261230-131000.log";
 
@@ -60,11 +61,11 @@ describe("MideaWaterUsageTracker", () => {
     it("parses changes and snapshots", () => {
         assert.deepStrictEqual(
             MideaWaterUsageTracker.PARSE_LINE("I1230 12:47:51.494099   673] [Data] _procStationWashData - water_pump_flow:247->255"),
-            {timeOfDay: 46071.494099, rate: 255, previousRate: 247}
+            {timeOfDay: 46071.494099, key: "water_pump_flow", value: 255, previousValue: 247}
         );
         assert.deepStrictEqual(
             MideaWaterUsageTracker.PARSE_LINE("I1018 21:31:53.056891   617] [Data] water_pump_flow:0 "),
-            {timeOfDay: 77513.056891, rate: 0, previousRate: undefined}
+            {timeOfDay: 77513.056891, key: "water_pump_flow", value: 0, previousValue: undefined}
         );
         assert.strictEqual(MideaWaterUsageTracker.PARSE_LINE("garbage water_pump_flow:12"), undefined);
     });
@@ -76,7 +77,7 @@ describe("MideaWaterUsageTracker", () => {
         await tracker.update();
 
         assertRaw(tracker, RAW_TOTAL);
-        assert.strictEqual(tracker.getTotal(), Math.round(RAW_TOTAL * 0.88));
+        assert.ok(Math.abs(tracker.getTotal() - (RAW_TOTAL * 0.88 + ROBOT_FILLS * 33)) < 1);
         assert.strictEqual(storeCount, 1);
     });
 
@@ -90,6 +91,7 @@ describe("MideaWaterUsageTracker", () => {
         }
 
         assertRaw(createTracker(), RAW_TOTAL);
+        assert.ok(Math.abs(createTracker().robotFillTotal - ROBOT_FILLS * 30) < 0.5);
     });
 
     it("follows rotation, including into a file that has been compressed since", async () => {
@@ -183,6 +185,31 @@ describe("MideaWaterUsageTracker", () => {
         assert.strictEqual(tracker.getTotal(), 0);
     });
 
+    it("matches the scale within 4%", async () => {
+        const washes = fs.readFileSync(path.join(__dirname, "res/water_weighed.log")).toString().split(/^# (\d+) g.*\n/m).slice(1);
+        let weighedTotal = 0;
+        let estimatedTotal = 0;
+
+        for (let i = 0; i < washes.length; i += 2) {
+            const weighed = parseInt(washes[i]);
+            write(FILE, washes[i + 1]);
+            stored = undefined;
+
+            const tracker = createTracker();
+            await tracker.update();
+
+            assert.ok(
+                Math.abs(tracker.getTotal() - weighed) / weighed < 0.04,
+                `Expected ${tracker.getTotal()} to be about ${weighed}`
+            );
+            weighedTotal += weighed;
+            estimatedTotal += tracker.getTotal();
+        }
+
+        assert.strictEqual(washes.length, 12);
+        assert.ok(Math.abs(estimatedTotal - weighedTotal) / weighedTotal < 0.01);
+    });
+
     it("counts per job, including the wash that follows right after the start", async () => {
         const secondWash = LINES.findIndex(line => {
             return line.startsWith("I1230 13:05");
@@ -204,7 +231,7 @@ describe("MideaWaterUsageTracker", () => {
         await tracker.handleJobStatistics({time: 20, area: 25});
 
         tracker = createTracker();
-        assert.strictEqual(tracker.getCurrent(), Math.round((RAW_TOTAL - 200.9) * 0.88));
+        assert.ok(Math.abs(tracker.getCurrent() - ((RAW_TOTAL - 200.9) * 0.88 + (ROBOT_FILLS - 1) * 33)) < 1);
         assertRaw(tracker, RAW_TOTAL);
     });
 });
