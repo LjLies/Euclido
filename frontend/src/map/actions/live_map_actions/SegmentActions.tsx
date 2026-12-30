@@ -45,11 +45,11 @@ const SegmentActions = (
     const {data: status} = useRobotStatusQuery((state) => {
         return state.value;
     });
-    // In the personalized operation mode, every room is cleaned as often as its own settings say
+    // In the smart and personalized operation modes, every room is cleaned as often as its own settings say
     const {data: personalized} = useRobotAttributeQuery(RobotAttributeClass.PresetSelectionState, (attributes) => {
         return attributes.some((attribute) => {
             return attribute.type === capabilityToPresetType[Capability.OperationModeControl] &&
-                (attribute.value as string) === "personalized";
+                ["smart", "personalized"].includes(attribute.value as string);
         });
     });
     const {

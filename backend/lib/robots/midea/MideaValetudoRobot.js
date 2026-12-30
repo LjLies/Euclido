@@ -12,6 +12,7 @@ const Logger = require("../../Logger");
 const MideaMapHacksProvider = require("./MideaMapHacksProvider");
 const MideaMapParser = require("./MideaMapParser");
 const MideaPersistentStore = require("./MideaPersistentStore");
+const MideaSmartModeRoomInfo = require("./MideaSmartModeRoomInfo");
 const MSmartDummycloud = require("../../msmart/MSmartDummycloud");
 const ValetudoRobot = require("../../core/ValetudoRobot");
 const stateAttrs = entities.state.attributes;
@@ -87,6 +88,8 @@ class MideaValetudoRobot extends ValetudoRobot {
         this.activeMapUpdateCount = 0;
         this.mapUpdateStats = MideaValetudoRobot.EMPTY_MAP_UPDATE_STATS();
 
+        this.smartModeRoomInfo = new MideaSmartModeRoomInfo({robot: this});
+
         this.dummycloud = new MSmartDummycloud({
             dummyCloudTLSManager: this.dummyCloudTLSManager,
             bindIP: BIND_IP,
@@ -119,6 +122,9 @@ class MideaValetudoRobot extends ValetudoRobot {
                         Logger.info(`Received unknown event. Type '${type}'. Value '${value}'`);
                 }
 
+            },
+            onPartGet: (body) => {
+                return this.smartModeRoomInfo.onPartGet(body);
             }
         });
 
@@ -1344,14 +1350,14 @@ class MideaValetudoRobot extends ValetudoRobot {
     }
 
     /**
-     * In the personalized (6) operation mode, the robot uses its own per-room settings and reports
+     * In the smart (5) and personalized (6) operation modes, the robot uses its own per-room settings and reports
      * fan and water values that don't map to any of the presets. That is expected and not worth a warning.
      *
      * @param {number|undefined} rawOperationMode
      * @returns {boolean}
      */
     isRobotManagedOperationMode(rawOperationMode) {
-        return rawOperationMode === 6;
+        return rawOperationMode === 5 || rawOperationMode === 6;
     }
 
     getManufacturer() {
@@ -1433,15 +1439,14 @@ MideaValetudoRobot.OPERATION_MODES = Object.freeze({
 });
 
 /*
-    Newer robots additionally support a mode in which the robot uses its own per-room settings stored in
+    Newer robots additionally support modes in which the robot uses its own per-room settings stored in
     /oem/slam/room_cfgXX.settings (vacuum_mop_mode, fanSpeed, cleanCount, cleanSeq, ...)
+    5 = "Smart" (called "AI butler" in some places in the app)
     6 = "Personalized" (called "Customize" in some places in the app)
-
-    There is also 5 = "Smart" (called "AI butler" in some places in the app), which asks the vendor cloud for
-    per-room parameters, so it isn't offered here
  */
 MideaValetudoRobot.EXTENDED_OPERATION_MODES = Object.freeze({
     ...MideaValetudoRobot.OPERATION_MODES,
+    [stateAttrs.PresetSelectionStateAttribute.MODE.SMART]: 5,
     [stateAttrs.PresetSelectionStateAttribute.MODE.PERSONALIZED]: 6,
 });
 

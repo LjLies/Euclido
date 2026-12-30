@@ -37,7 +37,8 @@ class MideaCustomOrderMapSegmentationCapability extends MideaMapSegmentationCapa
     /**
      * In the personalized mode, the robot takes the number of passes from the start command, not from its
      * per-room settings. Send the larger of the stored count and the requested one, so that each room keeps its
-     * own count and a job can still ask for more passes everywhere.
+     * own count and a job can still ask for more passes everywhere. The smart mode is handled the same way, since
+     * it isn't known where the robot takes the passes from there.
      *
      * @protected
      * @param {import("../../../entities/core/ValetudoMapSegment")} segment
@@ -49,7 +50,7 @@ class MideaCustomOrderMapSegmentationCapability extends MideaMapSegmentationCapa
     getSegmentIterations(segment, operationMode, options) {
         const requested = super.getSegmentIterations(segment, operationMode, options);
 
-        if (operationMode === PERSONALIZED_OPERATION_MODE) {
+        if (PER_ROOM_SETTINGS_OPERATION_MODES.includes(operationMode)) {
             try {
                 const cleanCount = this.roomOrderManager.readRooms()[segment.id]?.cleanCount;
 
@@ -74,6 +75,7 @@ class MideaCustomOrderMapSegmentationCapability extends MideaMapSegmentationCapa
     }
 }
 
-const PERSONALIZED_OPERATION_MODE = 6;
+// 5 = smart, 6 = personalized
+const PER_ROOM_SETTINGS_OPERATION_MODES = [5, 6];
 
 module.exports = MideaCustomOrderMapSegmentationCapability;
