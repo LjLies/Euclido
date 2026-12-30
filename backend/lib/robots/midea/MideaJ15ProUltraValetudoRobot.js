@@ -3,7 +3,9 @@ const fs = require("node:fs");
 const LinuxDuststreamingCapability = require("../common/linuxCapabilities/LinuxDuststreamingCapability");
 const Logger = require("../../Logger");
 const MideaModernValetudoRobot = require("./MideaModernValetudoRobot");
+const MideaPersistentStore = require("./MideaPersistentStore");
 const MideaQuirkFactory = require("./MideaQuirkFactory");
+const MideaWaterUsageTracker = require("./MideaWaterUsageTracker");
 const MissingResourceValetudoEvent = require("../../valetudo_events/events/MissingResourceValetudoEvent");
 const QuirksCapability = require("../../core/capabilities/QuirksCapability");
 const {IMAGE_FILE_FORMAT} = require("../../utils/const");
@@ -22,6 +24,10 @@ class MideaJ15ProUltraValetudoRobot extends MideaModernValetudoRobot {
                 }
             )
         );
+
+        this.waterUsageTracker = new MideaWaterUsageTracker({
+            store: new MideaPersistentStore({config: this.config, key: "waterUsage"})
+        });
 
         const quirkFactory = new MideaQuirkFactory({
             robot: this
@@ -47,6 +53,7 @@ class MideaJ15ProUltraValetudoRobot extends MideaModernValetudoRobot {
             capabilities.MideaCleanRouteControlCapability,
             capabilities.MideaMopDockMopDryingTimeControlCapability,
             capabilities.MideaAutoEmptyDockAutoEmptyDurationControlCapabilityV2,
+            capabilities.MideaTotalStatisticsCapability,
         ].forEach(capability => {
             this.registerCapability(new capability({robot: this}));
         });

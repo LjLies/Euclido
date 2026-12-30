@@ -62,6 +62,7 @@ module.exports = {
     MideaSpeakerTestCapability: require("./MideaSpeakerTestCapability"),
     MideaSpeakerVolumeControlCapabilityV1: require("./MideaSpeakerVolumeControlCapabilityV1"),
     MideaSpeakerVolumeControlCapabilityV2: require("./MideaSpeakerVolumeControlCapabilityV2"),
+    MideaTotalStatisticsCapability: require("./MideaTotalStatisticsCapability"),
     MideaWaterUsageControlCapabilityV1: require("./MideaWaterUsageControlCapabilityV1"),
     MideaWaterUsageControlCapabilityV2: require("./MideaWaterUsageControlCapabilityV2"),
     MideaWifiConfigurationCapability: require("./MideaWifiConfigurationCapability"),
