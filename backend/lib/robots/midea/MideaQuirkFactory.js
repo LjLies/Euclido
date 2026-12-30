@@ -795,6 +795,51 @@ class MideaQuirkFactory {
                         }).toHexString());
                     }
                 });
+            case MideaQuirkFactory.KNOWN_QUIRKS.ROOM_WISE_MOP_WASH:
+                return new Quirk({
+                    id: id,
+                    title: "Mop Wash After Every Room",
+                    description: "In the Smart operation mode, wash the mop pads after every room. Rooms with very little mopped floor (about 1 m²) may not trigger a wash. In the other modes, this may make the robot mop a room again when the water looks dirty, on models with a dirty-water sensor. Untested on the J15 Max Ultra, where it may not work correctly.",
+                    options: ["off", "on"],
+                    getter: async () => {
+                        const response = await this.robot.sendCommand(new MSmartPacket({
+                            messageType: MSmartPacket.MESSAGE_TYPE.ACTION,
+                            payload: MSmartPacket.buildPayload(MSmartConst.ACTION.GET_CLEANING_SETTINGS_1)
+                        }).toHexString());
+                        const parsedResponse = BEightParser.PARSE(response);
+
+                        if (parsedResponse instanceof MSmartCleaningSettings1DTO) {
+                            return parsedResponse.turbidity_re_mop_switch ? "on" : "off";
+                        } else {
+                            throw new Error("Invalid response from robot");
+                        }
+                    },
+                    setter: async (value) => {
+                        let val;
+
+                        switch (value) {
+                            case "off":
+                                val = 0;
+                                break;
+                            case "on":
+                                val = 1;
+                                break;
+                            default:
+                                throw new Error(`Invalid mop wash after every room value: ${value}`);
+                        }
+
+                        await this.robot.sendCommand(new MSmartPacket({
+                            messageType: MSmartPacket.MESSAGE_TYPE.SETTING,
+                            payload: MSmartPacket.buildPayload(
+                                MSmartConst.SETTING.SET_CLEANING_SETTINGS_1,
+                                Buffer.from([
+                                    0x07, // turbidity-remop-switch
+                                    val
+                                ])
+                            )
+                        }).toHexString());
+                    }
+                });
             case MideaQuirkFactory.KNOWN_QUIRKS.BRIDGE_BOOST:
                 return new Quirk({
                     id: id,
@@ -859,6 +904,7 @@ MideaQuirkFactory.KNOWN_QUIRKS = {
     MOP_DOCK_MOP_CLEANING_FREQUENCY: "12ec228f-6aae-4ba1-b85a-aa090ae4eb3e",
     MOP_DOCK_WATER_USAGE: "c0ccbdfe-c942-41ac-a770-ad1efdc98f8b",
     MOP_DOCK_SELF_CLEANING_FREQUENCY: "8aa6f147-dbcc-44f6-a9f9-2a7f4fb59c7e",
+    ROOM_WISE_MOP_WASH: "ad9be0a9-4021-4594-991b-d6aaf525f2ad",
     THRESHOLD_RECOGNITION: "2fa33876-f5ad-444d-9084-d51eb7be4670",
     CURTAIN_RECOGNITION: "401ad527-f4b9-41e6-99ee-007463ed3589",
     BRIDGE_BOOST: "17d539ff-51d3-49be-8b9e-29aa1e9c8d39",
