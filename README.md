@@ -23,6 +23,8 @@ For Eureka (Midea) J15 robots:
 - fixes for collision-avoidant navigation, the operation mode shown after choosing a preset, and **automatic detection of floor materials**
   (setting one room no longer stops the robot from detecting the others).
 - **Live path and robot position** on the J15 Pro Ultra, updated about every 2 seconds instead of every 92.
+- **Water usage in liters**, per job and in total, estimated from the flow rate that the dock of the J15 Pro Ultra measures
+  (Statistics, MQTT and Home Assistant).
 - Camera streaming at 24 fps instead of 30 fps, although you may still have mixed luck with it on this robot's board.
 
 For all robots:
