@@ -25,6 +25,8 @@ For Eureka (Midea) J15 robots:
 - **Live path and robot position** on the J15 Pro Ultra, updated about every 2 seconds instead of every 92.
 - **Water usage in liters**, per job and in total, estimated from the flow rate that the dock of the J15 Pro Ultra measures
   (Statistics, MQTT and Home Assistant).
+- **Water filter countdown**: enter how many liters the filter you use for the dock's water lasts, and Consumables shows
+  what's left of it (Euclido options, off by default, J15 Pro Ultra).
 - Camera streaming at 24 fps instead of 30 fps, although you may still have mixed luck with it on this robot's board.
 
 For all robots:
