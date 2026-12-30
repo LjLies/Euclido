@@ -3,12 +3,13 @@ export const ConsumablesHelp = `
 
 Consumables are components of the robot that need periodic cleaning, replacement or other maintenance work.
 
-They come in two flavours, which are basically the same
+They come in three flavours, which are basically the same
 - operating hours left
 - percent left
+- liters left
 
 At some point, they will become depleted, requiring you to do maintenance and reset them in the Euclido UI.
-This will restore them to either their manufacturer-dependent design operating hours or 100%.
+This will restore them to either their manufacturer-dependent design operating hours, 100% or the liters you have entered.
 
 Not maintaining your consumables may lead to performance degradation.<br/>
 Still, Euclido recommends manual inspection of the part in question. You _may_ be able to use it longer than the manufacturer recommends.

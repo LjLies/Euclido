@@ -95,6 +95,15 @@ class MideaWaterUsageTracker {
         this.pollTimeout = undefined;
         /** @private */
         this.stopped = true;
+        /** @private @type {Array<() => void>} */
+        this.waterUsedListeners = [];
+    }
+
+    /**
+     * @param {() => void} listener
+     */
+    onWaterUsed(listener) {
+        this.waterUsedListeners.push(listener);
     }
 
     start() {
@@ -250,6 +259,9 @@ class MideaWaterUsageTracker {
 
         if (this.rawTotal !== rawTotalBefore || this.robotFillTotal !== robotFillTotalBefore) {
             this.persist();
+            this.waterUsedListeners.forEach(listener => {
+                listener();
+            });
         }
 
         if (performance.now() - this.lastDataTimestamp > NO_DATA_WARNING_DELAY && !this.noDataWarningLogged) {

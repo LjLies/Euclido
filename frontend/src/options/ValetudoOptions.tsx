@@ -4,6 +4,7 @@ import {
     SystemUpdateAlt as UpdaterIcon,
     Badge as FriendlyNameIcon,
     Highlight as EmergencyLightIcon,
+    WaterDrop as WaterFilterIcon,
 } from "@mui/icons-material";
 import {ListMenu} from "../components/list_menu/ListMenu";
 import PaperContainer from "../components/PaperContainer";
@@ -16,7 +17,9 @@ import {
     useUpdaterConfigurationMutation,
     useUpdaterConfigurationQuery,
     useValetudoCustomizationsMutation,
-    useValetudoCustomizationsQuery
+    useValetudoCustomizationsQuery,
+    useWaterFilterMutation,
+    useWaterFilterStateQuery
 } from "../api";
 import {useCapabilitiesSupported} from "../CapabilitiesProvider";
 import {ButtonListMenuItem} from "../components/list_menu/ButtonListMenuItem";
@@ -169,10 +172,41 @@ const EmergencyLightSelectListMenuItem = (): React.ReactElement => {
     );
 };
 
+const WaterFilterEditModalListMenuItem = (): React.ReactElement => {
+    const {data, isPending} = useWaterFilterStateQuery();
+    const {mutate: setCapacity, isPending: updating} = useWaterFilterMutation();
+
+    const capacity = data?.capacity ?? 0;
+
+    return (
+        <TextEditModalListMenuItem
+            isLoading={isPending || updating}
+            value={capacity === 0 ? "" : `${capacity}`}
+
+            dialog={{
+                title: "Water Filter",
+                description: "If you filter the water for the dock, enter how many liters the filter lasts. What's left of it is then shown with the consumables, where you can reset it after replacing the filter.\n\nLeave this empty to turn it off.",
+
+                validatingTransformer: (newValue: string) => {
+                    return newValue.replace(/\D/g, "").slice(0, 4);
+                },
+                onSave: (newValue: string) => {
+                    setCapacity(newValue === "" ? 0 : parseInt(newValue));
+                }
+            }}
+
+            icon={<WaterFilterIcon/>}
+            primaryLabel="Water Filter"
+            secondaryLabel={capacity === 0 ? "Monitor a filter for the dock's water as a consumable" : `Lasts ${capacity} L`}
+        />
+    );
+};
+
 const ValetudoOptions = (): React.ReactElement => {
-    const [duststreamingCapabilitySupported, emergencyLightCapabilitySupported] = useCapabilitiesSupported(
+    const [duststreamingCapabilitySupported, emergencyLightCapabilitySupported, waterFilterCapabilitySupported] = useCapabilitiesSupported(
         Capability.Duststreaming,
         Capability.EmergencyLightControl,
+        Capability.WaterFilterControl,
     );
 
     const listItems = React.useMemo(() => {
@@ -187,6 +221,10 @@ const ValetudoOptions = (): React.ReactElement => {
             items.push(<EmergencyLightSelectListMenuItem key={"emergencyLight"}/>);
         }
 
+        if (waterFilterCapabilitySupported) {
+            items.push(<WaterFilterEditModalListMenuItem key={"waterFilter"}/>);
+        }
+
         if (duststreamingCapabilitySupported) {
             items.push(
                 <SpacerListMenuItem key={"spacer1"}/>,
@@ -195,7 +233,7 @@ const ValetudoOptions = (): React.ReactElement => {
         }
 
         return items;
-    }, [duststreamingCapabilitySupported, emergencyLightCapabilitySupported]);
+    }, [duststreamingCapabilitySupported, emergencyLightCapabilitySupported, waterFilterCapabilitySupported]);
 
     return (
         <PaperContainer>

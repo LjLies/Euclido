@@ -62,6 +62,7 @@ import {
     SimpleToggleState,
     SpeakerVolumeState,
     EmergencyLightState,
+    WaterFilterState,
     StatisticsProperties,
     SystemHostInfo,
     SystemRuntimeInfo,
@@ -805,6 +806,21 @@ export const sendEmergencyLightLevel = async (level: number): Promise<void> => {
     await valetudoAPI.put(`/robot/capabilities/${Capability.EmergencyLightControl}`, {
         action: "set_level",
         value: level,
+    });
+};
+
+export const fetchWaterFilterState = async (): Promise<WaterFilterState> => {
+    return valetudoAPI
+        .get<WaterFilterState>(`/robot/capabilities/${Capability.WaterFilterControl}`)
+        .then(({ data }) => {
+            return data;
+        });
+};
+
+export const sendWaterFilterCapacity = async (capacity: number): Promise<void> => {
+    await valetudoAPI.put(`/robot/capabilities/${Capability.WaterFilterControl}`, {
+        action: "set_capacity",
+        value: capacity,
     });
 };
 

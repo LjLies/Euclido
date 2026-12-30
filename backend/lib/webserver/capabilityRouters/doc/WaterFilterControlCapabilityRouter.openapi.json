@@ -1,0 +1,83 @@
+{
+  "/api/v2/robot/capabilities/WaterFilterControlCapability": {
+    "get": {
+      "tags": [
+        "WaterFilterControlCapability"
+      ],
+      "summary": "Get how many liters the water filter lasts (0 = no filter)",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "capacity": {
+                    "type": "number",
+                    "description": "Liters"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "put": {
+      "tags": [
+        "WaterFilterControlCapability"
+      ],
+      "summary": "Set how many liters the water filter lasts (0 = no filter)",
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "set_capacity"
+                  ]
+                },
+                "value": {
+                  "type": "number",
+                  "description": "Liters"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "$ref": "#/components/responses/200"
+        },
+        "400": {
+          "$ref": "#/components/responses/400"
+        }
+      }
+    }
+  },
+  "/api/v2/robot/capabilities/WaterFilterControlCapability/properties": {
+    "get": {
+      "tags": [
+        "WaterFilterControlCapability"
+      ],
+      "summary": "Get various capability-related properties",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
