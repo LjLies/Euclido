@@ -56,6 +56,7 @@ settings page.
      - [Current Statistics (`CurrentStatisticsCapability`)](#currentstatisticscurrentstatisticscapability)
        - [Current Statistics Area (`area`)](#currentstatisticsareaarea)
        - [Current Statistics Time (`time`)](#currentstatisticstimetime)
+       - [Current Statistics Water (`water`)](#currentstatisticswaterwater)
      - [Fan control (`FanSpeedControlCapability`)](#fancontrolfanspeedcontrolcapability)
        - [Fan (`preset`)](#fanpreset)
      - [Go to location (`GoToLocationCapability`)](#gotolocationgotolocationcapability)
@@ -78,6 +79,7 @@ settings page.
        - [Total Statistics Area (`area`)](#totalstatisticsareaarea)
        - [Total Statistics Count (`count`)](#totalstatisticscountcount)
        - [Total Statistics Time (`time`)](#totalstatisticstimetime)
+       - [Total Statistics Water (`water`)](#totalstatisticswaterwater)
      - [Water control (`WaterUsageControlCapability`)](#watercontrolwaterusagecontrolcapability)
        - [Water (`preset`)](#waterpreset)
      - [Wi-Fi configuration (`WifiConfigurationCapability`)](#wi-ficonfigurationwificonfigurationcapability)
@@ -87,6 +89,9 @@ settings page.
        - [Wireless network (`ssid`)](#wirelessnetworkssid)
      - [Zone cleaning (`ZoneCleaningCapability`)](#zonecleaningzonecleaningcapability)
        - [Start zoned cleaning (`start`)](#startzonedcleaningstart)
+   - [Euclido Events](#euclidoevents)
+     - [Events (`valetudo_events`)](#eventsvaletudoevents)
+     - [Interact with Events (`valetudo_events/interact`)](#interactwitheventsvaletudoeventsinteract)
    - [Map data](#mapdata)
      - [Map segments (`segments`)](#mapsegmentssegments)
      - [Raw map data (`map-data`)](#rawmapdatamap-data)
@@ -111,9 +116,6 @@ settings page.
        - [Robot Error (`error`)](#roboterrorerror)
        - [Status (`status`)](#statusstatus)
        - [Status flag (`flag`)](#statusflagflag)
-   - [Euclido Events](#valetudoevents)
-     - [Events (`valetudo_events`)](#eventsvaletudoevents)
-     - [Interact with Events (`valetudo_events/interact`)](#interactwitheventsvaletudoeventsinteract)
 
 
 ### State attributes index
@@ -135,6 +137,7 @@ settings page.
 - [Consumable (percent) (`sensor.mqtt`)](#consumablepercentconsumable-percent)
 - [Current Statistics Area (`sensor.mqtt`)](#currentstatisticsareaarea)
 - [Current Statistics Time (`sensor.mqtt`)](#currentstatisticstimetime)
+- [Current Statistics Water (`sensor.mqtt`)](#currentstatisticswaterwater)
 - [Detergent Dock Component (`sensor.mqtt`)](#detergentdetergent)
 - [Dock Status (`sensor.mqtt`)](#statusstatus)
 - [Dust bin Attachment (`binary_sensor.mqtt`)](#dustbindustbin)
@@ -158,6 +161,7 @@ settings page.
 - [Total Statistics Area (`sensor.mqtt`)](#totalstatisticsareaarea)
 - [Total Statistics Count (`sensor.mqtt`)](#totalstatisticscountcount)
 - [Total Statistics Time (`sensor.mqtt`)](#totalstatisticstimetime)
+- [Total Statistics Water (`sensor.mqtt`)](#totalstatisticswaterwater)
 - [Trigger Auto Empty Dock (`button.mqtt`)](#autoemptydockmanualtriggertrigger)
 - [Vacuum (`vacuum.mqtt`)](#robot)
 - [Wastewater Dock Component (`sensor.mqtt`)](#wastewaterwatertankdirty)
@@ -292,7 +296,7 @@ Home Assistant components controlled by this property:
 | What | Reason |
 |------|--------|
 | Properties | Consumables depend on the robot model. |
-| Property datatype and units | Some robots send consumables as remaining time, others send them as endurance percent remaining. |
+| Property datatype and units | Some robots send consumables as remaining time, others send them as endurance percent remaining. Water filters are sent as liters remaining. |
 {% endalert %}
 
 ##### Consumable (minutes) (`<CONSUMABLE-MINUTES>`)
@@ -417,6 +421,28 @@ Sample value:
 Home Assistant components controlled by this property:
 
 - Current Statistics Time ([`sensor.mqtt`](https://www.home-assistant.io/integrations/sensor.mqtt/))
+
+
+
+##### Current Statistics Water (`water`)
+
+*Property, readable, retained*
+
+This handle returns the estimated current water usage in liters
+
+- Read topic: `<TOPIC PREFIX>/<IDENTIFIER>/CurrentStatisticsCapability/water`
+- Data type: [float](https://homieiot.github.io/specification/#float)
+- Unit: L
+
+Sample value:
+
+```json
+1.3
+```
+
+Home Assistant components controlled by this property:
+
+- Current Statistics Water ([`sensor.mqtt`](https://www.home-assistant.io/integrations/sensor.mqtt/))
 
 
 
@@ -776,6 +802,28 @@ Home Assistant components controlled by this property:
 
 
 
+##### Total Statistics Water (`water`)
+
+*Property, readable, retained*
+
+This handle returns the estimated total water usage in liters
+
+- Read topic: `<TOPIC PREFIX>/<IDENTIFIER>/TotalStatisticsCapability/water`
+- Data type: [float](https://homieiot.github.io/specification/#float)
+- Unit: L
+
+Sample value:
+
+```json
+6.5
+```
+
+Home Assistant components controlled by this property:
+
+- Total Statistics Water ([`sensor.mqtt`](https://www.home-assistant.io/integrations/sensor.mqtt/))
+
+
+
 
 
 #### Water control (`WaterUsageControlCapability`)
@@ -865,7 +913,7 @@ Sample value:
 Sample value:
 
 ```json
--23
+-43
 ```
 
 
@@ -955,7 +1003,7 @@ Sample payload:
 
 *Property, readable, retained*
 
-This handle is added automatically if Home Assistant autodiscovery is enabled. It provides a map embedded in a PNG image that recommends installing the Valetudo Lovelace card.
+This handle is added automatically if Home Assistant autodiscovery is enabled. It provides a map embedded in a PNG image that recommends installing the Valetudo Lovelace card (which works with Euclido).
 
 - Read topic: `<TOPIC PREFIX>/<IDENTIFIER>/MapData/map-data-hass`
 - Data type: [string](https://homieiot.github.io/specification/#string)
@@ -1010,11 +1058,11 @@ Sample value:
 
 ```json
 {
-  "3fab7eb3-7bee-4455-a3b8-c4357dab59b6": {
+  "3d023b6c-81eb-4326-a706-e0d76e86c86a": {
     "__class": "ErrorStateValetudoEvent",
     "metaData": {},
-    "id": "3fab7eb3-7bee-4455-a3b8-c4357dab59b6",
-    "timestamp": "2026-04-12T14:24:08.240Z",
+    "id": "3d023b6c-81eb-4326-a706-e0d76e86c86a",
+    "timestamp": "2026-12-30T14:31:43.918Z",
     "processed": false,
     "message": "This is an error message"
   },
@@ -1022,21 +1070,21 @@ Sample value:
     "__class": "PendingMapChangeValetudoEvent",
     "metaData": {},
     "id": "pending_map_change",
-    "timestamp": "2026-04-12T14:24:08.240Z",
+    "timestamp": "2026-12-30T14:31:43.918Z",
     "processed": false
   },
   "mop_attachment_reminder": {
     "__class": "MopAttachmentReminderValetudoEvent",
     "metaData": {},
     "id": "mop_attachment_reminder",
-    "timestamp": "2026-04-12T14:24:08.240Z",
+    "timestamp": "2026-12-30T14:31:43.918Z",
     "processed": false
   },
-  "c936b4d3-5b3e-4e2e-8c7d-1b82930bb53a": {
+  "bda21281-2abc-4733-8cc1-db24a365e37f": {
     "__class": "DustBinFullValetudoEvent",
     "metaData": {},
-    "id": "c936b4d3-5b3e-4e2e-8c7d-1b82930bb53a",
-    "timestamp": "2026-04-12T14:24:08.240Z",
+    "id": "bda21281-2abc-4733-8cc1-db24a365e37f",
+    "timestamp": "2026-12-30T14:31:43.918Z",
     "processed": false
   }
 }

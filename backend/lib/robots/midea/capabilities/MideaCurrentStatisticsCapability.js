@@ -24,7 +24,7 @@ class MideaCurrentStatisticsCapability extends CurrentStatisticsCapability {
     async getStatistics() {
         await this.robot.pollState(); //fetching robot state populates the capability's internal state. somewhat spaghetti :(
 
-        return [
+        const statistics = [
             new ValetudoDataPoint({
                 type: ValetudoDataPoint.TYPES.TIME,
                 value: this.currentStatistics.time
@@ -34,13 +34,23 @@ class MideaCurrentStatisticsCapability extends CurrentStatisticsCapability {
                 value: this.currentStatistics.area
             })
         ];
+
+        if (this.robot.waterUsageTracker) {
+            statistics.push(new ValetudoDataPoint({
+                type: ValetudoDataPoint.TYPES.WATER,
+                value: this.robot.waterUsageTracker.getCurrent()
+            }));
+        }
+
+        return statistics;
     }
 
     getProperties() {
         return {
             availableStatistics: [
                 ValetudoDataPoint.TYPES.TIME,
-                ValetudoDataPoint.TYPES.AREA
+                ValetudoDataPoint.TYPES.AREA,
+                ...(this.robot.waterUsageTracker ? [ValetudoDataPoint.TYPES.WATER] : [])
             ]
         };
     }

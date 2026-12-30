@@ -7,6 +7,7 @@ const DeviceClass = require("../homeassistant/DeviceClass");
 const EntityCategory = require("../homeassistant/EntityCategory");
 const HassAnchor = require("../homeassistant/HassAnchor");
 const InLineHassComponent = require("../homeassistant/components/InLineHassComponent");
+const Logger = require("../../Logger");
 const PropertyMqttHandle = require("../handles/PropertyMqttHandle");
 const StateClass = require("../homeassistant/StateClass");
 const Unit = require("../common/Unit");
@@ -26,20 +27,80 @@ class ConsumableMonitoringCapabilityMqttHandle extends CapabilityMqttHandle {
             helpMayChange: {
                 "Properties": "Consumables depend on the robot model.",
                 "Property datatype and units": "Some robots send consumables as remaining time, others send them as " +
-                    "endurance percent remaining.",
+                    "endurance percent remaining. Water filters are sent as liters remaining.",
             }
         }));
         this.capability = options.capability;
         /* @type {Array<import("../../entities/core/ValetudoConsumable")>} */
         this.consumables = [];
+        /** @type {Map<string, Array<PropertyMqttHandle>>} */
+        this.consumableHandles = new Map();
 
-        this.capability.getProperties().availableConsumables.forEach(consumable => {
-            this.addNewConsumable(
-                this.genConsumableTopicId(consumable.type, consumable.subType),
-                consumable.type,
-                consumable.subType,
-                consumable.unit
-            );
+        this.getAvailableConsumables().forEach((consumable, topicId) => {
+            this.addNewConsumable(topicId, consumable.type, consumable.subType, consumable.unit);
+        });
+    }
+
+    /**
+     * @private
+     * @return {Map<string, import("../../core/capabilities/ConsumableMonitoringCapability").ConsumableMeta>}
+     */
+    getAvailableConsumables() {
+        return new Map(this.capability.getProperties().availableConsumables.map(consumable => {
+            return [this.genConsumableTopicId(consumable.type, consumable.subType), consumable];
+        }));
+    }
+
+    /**
+     * Some consumables are only there if the user has enabled them
+     *
+     * @private
+     * @return {boolean}
+     */
+    haveAvailableConsumablesChanged() {
+        const available = this.getAvailableConsumables();
+
+        return available.size !== this.consumableHandles.size || [...available.keys()].some(topicId => {
+            return !this.consumableHandles.has(topicId);
+        });
+    }
+
+    /**
+     * @private
+     * @return {Promise<void>}
+     */
+    async updateAvailableConsumables() {
+        await this.controller.reconfigure(async () => {
+            // Might've been handled while waiting for another reconfiguration
+            if (!this.haveAvailableConsumablesChanged()) {
+                return;
+            }
+
+            const available = this.getAvailableConsumables();
+
+            await this.deconfigure({unsubscribe: false});
+
+            for (const [topicId, handles] of this.consumableHandles) {
+                if (!available.has(topicId)) {
+                    for (const handle of handles) {
+                        for (const component of handle.hassComponents) {
+                            await component.removeAutoconf();
+                        }
+
+                        this.deregisterChild(handle);
+                    }
+
+                    this.consumableHandles.delete(topicId);
+                }
+            }
+
+            available.forEach((consumable, topicId) => {
+                if (!this.consumableHandles.has(topicId)) {
+                    this.addNewConsumable(topicId, consumable.type, consumable.subType, consumable.unit);
+                }
+            });
+
+            await this.configure();
         });
     }
 
@@ -81,15 +142,16 @@ class ConsumableMonitoringCapabilityMqttHandle extends CapabilityMqttHandle {
      * @return {void}
      */
     addNewConsumable(topicId, type, subType, unit) {
-        this.registerChild(
+        const unitProperties = UNIT_MAPPING[unit];
+        const handles = [
             new PropertyMqttHandle({
                 parent: this,
                 controller: this.controller,
                 topicName: topicId,
                 friendlyName: this.genConsumableFriendlyName(type, subType),
-                datatype: DataType.INTEGER,
-                unit: unit === ValetudoConsumable.UNITS.PERCENT ? Unit.PERCENT : undefined,
-                format: unit === ValetudoConsumable.UNITS.PERCENT ? "0:100" : undefined,
+                datatype: unitProperties.datatype,
+                unit: unitProperties.homieUnit,
+                format: unitProperties.format,
                 getter: async () => {
                     const consumable = this.consumables.find(c => c.type === type && c.subType === subType);
 
@@ -99,15 +161,12 @@ class ConsumableMonitoringCapabilityMqttHandle extends CapabilityMqttHandle {
                             HassAnchor.ANCHOR.CONSUMABLE_VALUE + topicId
                         ).post(consumable.remaining.value);
 
-                        // Convert value to seconds for Homie
-                        return consumable.remaining.value * (unit === ValetudoConsumable.UNITS.PERCENT ? 1 : 60);
+                        return consumable.remaining.value * unitProperties.homieFactor;
                     }
 
                     return null;
                 },
-                helpText: unit === ValetudoConsumable.UNITS.PERCENT ?
-                    "This handle returns the consumable remaining endurance percentage." :
-                    "This handle returns the consumable remaining endurance time as an int representing seconds remaining."
+                helpText: unitProperties.helpText
             }).also((prop) => {
                 this.controller.withHass((hass) => {
                     prop.attachHomeAssistantComponent(
@@ -124,11 +183,11 @@ class ConsumableMonitoringCapabilityMqttHandle extends CapabilityMqttHandle {
                                 state_topic: this.controller.hassAnchorProvider.getTopicReference(
                                     HassAnchor.REFERENCE.HASS_CONSUMABLE_STATE + topicId
                                 ),
-                                unit_of_measurement: unit === ValetudoConsumable.UNITS.PERCENT ? Unit.PERCENT : Unit.MINUTES,
+                                unit_of_measurement: unitProperties.hassUnit,
                                 icon: "mdi:progress-wrench",
                                 entity_category: EntityCategory.DIAGNOSTIC,
                                 state_class: StateClass.MEASUREMENT,
-                                device_class: unit === ValetudoConsumable.UNITS.MINUTES ? DeviceClass.DURATION : undefined
+                                device_class: unitProperties.deviceClass
                             },
                             topics: {
                                 "": this.controller.hassAnchorProvider.getAnchor(
@@ -138,10 +197,7 @@ class ConsumableMonitoringCapabilityMqttHandle extends CapabilityMqttHandle {
                         })
                     );
                 });
-            })
-        );
-
-        this.registerChild(
+            }),
             new PropertyMqttHandle({
                 parent: this,
                 controller: this.controller,
@@ -172,10 +228,23 @@ class ConsumableMonitoringCapabilityMqttHandle extends CapabilityMqttHandle {
                     );
                 });
             })
-        );
+        ];
+
+        handles.forEach(handle => {
+            this.registerChild(handle);
+        });
+        this.consumableHandles.set(topicId, handles);
     }
 
     async refresh() {
+        if (this.controller.isInitialized && this.haveAvailableConsumablesChanged()) {
+            try {
+                await this.updateAvailableConsumables();
+            } catch (e) {
+                Logger.warn("Error while updating the available consumables", e);
+            }
+        }
+
         await this.updateInternalState();
         await super.refresh();
     }
@@ -211,6 +280,37 @@ const SUBTYPE_MAPPING = Object.freeze({
     [ValetudoConsumable.SUB_TYPE.DOCK]: "Dock",
     [ValetudoConsumable.SUB_TYPE.SENSOR]: "Sensor",
     [ValetudoConsumable.SUB_TYPE.WHEEL]: "Wheel",
+    [ValetudoConsumable.SUB_TYPE.WATER]: "Water",
+});
+
+const UNIT_MAPPING = Object.freeze({
+    [ValetudoConsumable.UNITS.MINUTES]: {
+        datatype: DataType.INTEGER,
+        homieUnit: undefined,
+        homieFactor: 60, // Homie gets seconds
+        format: undefined,
+        hassUnit: Unit.MINUTES,
+        deviceClass: DeviceClass.DURATION,
+        helpText: "This handle returns the consumable remaining endurance time as an int representing seconds remaining."
+    },
+    [ValetudoConsumable.UNITS.PERCENT]: {
+        datatype: DataType.INTEGER,
+        homieUnit: Unit.PERCENT,
+        homieFactor: 1,
+        format: "0:100",
+        hassUnit: Unit.PERCENT,
+        deviceClass: undefined,
+        helpText: "This handle returns the consumable remaining endurance percentage."
+    },
+    [ValetudoConsumable.UNITS.LITERS]: {
+        datatype: DataType.FLOAT,
+        homieUnit: Unit.LITER,
+        homieFactor: 1,
+        format: undefined,
+        hassUnit: Unit.LITER,
+        deviceClass: DeviceClass.VOLUME_STORAGE,
+        helpText: "This handle returns how many liters the consumable is still good for."
+    },
 });
 
 ConsumableMonitoringCapabilityMqttHandle.OPTIONAL = true;

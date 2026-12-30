@@ -43,7 +43,8 @@
                       "enum": [
                         "count",
                         "time",
-                        "area"
+                        "area",
+                        "water"
                       ]
                     }
                   }
@@ -100,7 +101,8 @@
                       "enum": [
                         "count",
                         "time",
-                        "area"
+                        "area",
+                        "water"
                       ]
                     }
                   }

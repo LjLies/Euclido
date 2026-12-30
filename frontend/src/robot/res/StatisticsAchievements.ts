@@ -6,7 +6,7 @@ export interface StatisticsAchievement {
     description: string;
 }
 
-// units are cm², seconds and.. count.
+// units are cm², seconds, ml and.. count.
 export const statisticsAchievements: Record<ValetudoDataPointType, Array<StatisticsAchievement>> = {
     "area": [
         {
@@ -138,5 +138,37 @@ export const statisticsAchievements: Record<ValetudoDataPointType, Array<Statist
             title: "Baby steps",
             description: "Your robot has done its first 10 cleanups"
         }
+    ],
+    "water": [
+        {
+            value: 1_000_000,
+            title: "Cubic meter",
+            description: "1000 liters of water, weighing a ton"
+        },
+        {
+            value: 500_000,
+            title: "Rain barrel",
+            description: "Enough water to fill a large rain barrel"
+        },
+        {
+            value: 150_000,
+            title: "Bathtub",
+            description: "Enough water to fill a bathtub"
+        },
+        {
+            value: 50_000,
+            title: "Shower",
+            description: "About as much water as a short shower"
+        },
+        {
+            value: 10_000,
+            title: "Bucket",
+            description: "An entire bucket of water"
+        },
+        {
+            value: 1_000,
+            title: "First liter",
+            description: "One liter of water"
+        },
     ],
 };

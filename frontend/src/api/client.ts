@@ -62,6 +62,7 @@ import {
     SimpleToggleState,
     SpeakerVolumeState,
     EmergencyLightState,
+    WaterFilterState,
     StatisticsProperties,
     SystemHostInfo,
     SystemRuntimeInfo,
@@ -816,8 +817,23 @@ export const fetchFurnitureOnMapState = async (): Promise<SimpleToggleState> => 
         });
 };
 
+export const fetchWaterFilterState = async (): Promise<WaterFilterState> => {
+    return valetudoAPI
+        .get<WaterFilterState>(`/robot/capabilities/${Capability.WaterFilterControl}`)
+        .then(({ data }) => {
+            return data;
+        });
+};
+
 export const sendFurnitureOnMapState = async (enable: boolean): Promise<void> => {
     await sendToggleMutation(Capability.FurnitureOnMapControl, enable);
+};
+
+export const sendWaterFilterCapacity = async (capacity: number): Promise<void> => {
+    await valetudoAPI.put(`/robot/capabilities/${Capability.WaterFilterControl}`, {
+        action: "set_capacity",
+        value: capacity,
+    });
 };
 
 export const fetchSpeakerVolumeState = async (): Promise<SpeakerVolumeState> => {

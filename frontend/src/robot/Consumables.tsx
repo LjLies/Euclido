@@ -2,16 +2,29 @@ import React from "react";
 import PaperContainer from "../components/PaperContainer";
 import {ListMenu} from "../components/list_menu/ListMenu";
 import {
+    Capability,
     ConsumableMeta,
     ConsumableState,
     useConsumablePropertiesQuery,
     useConsumableResetMutation,
     useConsumableStateQuery
 } from "../api";
-import {LinearProgress, Skeleton} from "@mui/material";
+import {LinearProgress, Skeleton, Typography} from "@mui/material";
 import {ButtonListMenuItem} from "../components/list_menu/ButtonListMenuItem";
 import {convertSecondsToHumans, getConsumableName} from "../utils";
+import {useCapabilitiesSupported} from "../CapabilitiesProvider";
 import {ConsumablesHelp} from "./res/ConsumablesHelp";
+
+const getRemainingLabel = (remaining: ConsumableState["remaining"]): string => {
+    switch (remaining.unit) {
+        case "minutes":
+            return convertSecondsToHumans(60 * remaining.value, false);
+        case "liters":
+            return `${remaining.value.toFixed(1)} L`;
+        case "percent":
+            return `${remaining.value} %`;
+    }
+};
 
 const ConsumableButtonListMenuItem: React.FunctionComponent<{
     consumable: ConsumableMeta,
@@ -30,8 +43,7 @@ const ConsumableButtonListMenuItem: React.FunctionComponent<{
     let secondaryLabelElement : React.ReactElement | undefined;
 
     if (state) {
-        secondaryLabel = "Remaining: ";
-        secondaryLabel += state.remaining.unit === "minutes" ? convertSecondsToHumans(60 * state.remaining.value, false) : `${state.remaining.value} %`;
+        secondaryLabel = `Remaining: ${getRemainingLabel(state.remaining)}`;
 
         if (state.remaining.value <= 0) {
             buttonColor = "warning";
@@ -87,6 +99,8 @@ const ConsumableButtonListMenuItem: React.FunctionComponent<{
 };
 
 const Consumables = (): React.ReactElement => {
+    const [waterFilterSupported] = useCapabilitiesSupported(Capability.WaterFilterControl);
+
     const {
         data: consumableProperties,
         isPending: consumablePropertiesPending,
@@ -123,6 +137,16 @@ const Consumables = (): React.ReactElement => {
                 listItems={listItems}
                 helpText={ConsumablesHelp}
             />
+            {
+                consumableProperties?.availableConsumables.length === 0 &&
+                <Typography color="textSecondary" sx={{padding: "1rem"}}>
+                    {
+                        waterFilterSupported ?
+                            "The robot itself doesn't report any consumables. If you filter the water for the dock, you can set how long the filter lasts in the Euclido options." :
+                            "The robot doesn't report any consumables."
+                    }
+                </Typography>
+            }
             {
                 (consumablePropertiesPending || consumablesDataPending) &&
                 <div style={{display: "flex", justifyContent: "center"}}>

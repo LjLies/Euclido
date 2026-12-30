@@ -145,6 +145,7 @@ const consumableSubtypeMapping: Record<ConsumableSubType, string> = {
     "dock": "Dock",
     "sensor": "Sensor",
     "wheel": "Wheel",
+    "water": "Water",
 };
 
 export const getConsumableName = (type: ConsumableType, subType?: ConsumableSubType): string => {
@@ -181,6 +182,8 @@ export function getFriendlyStatName(stat: ValetudoDataPoint) : string {
             return "Time";
         case "count":
             return "Count";
+        case "water":
+            return "Water";
     }
 }
 
@@ -192,6 +195,8 @@ export function getHumanReadableStatValue(stat: ValetudoDataPoint): string {
             return convertSecondsToHumans(stat.value, true, false);
         case "count":
             return stat.value.toString();
+        case "water":
+            return (stat.value / 1000).toFixed(stat.value < 100_000 ? 2 : 1) + " L";
     }
 }
 

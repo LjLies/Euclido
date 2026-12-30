@@ -12,6 +12,8 @@ Euclido couldn't exist without Valetudo, nor without [Dennis Giese](https://dont
 For Eureka (Midea) J15 robots:
 - **Personalized mode and room settings**: passes, mode, fan speed, water usage and route for each room,
   plus a cleaning order that applies to every cleanup of several rooms (Room Settings in the menu).
+- **Smart mode** without the vendor cloud: it uses the same room settings, always mops, and picks the room order itself.
+  With the **Mop Wash After Every Room** quirk, the robot washes its mop pads after each room.
 - **Curtains and thresholds** as map annotations, so the robot knows where it can pass.
 - A **Curtain Recognition** switch next to the existing Threshold Recognition one (its effect on the J15 Pro Ultra is still unknown).
 - **Obstacle names** for all the object types the robot can report, and **obstacle sounds**: an MP3 of your choice
@@ -25,6 +27,10 @@ For Eureka (Midea) J15 robots:
 - fixes for collision-avoidant navigation, the operation mode shown after choosing a preset, and **automatic detection of floor materials**
   (setting one room no longer stops the robot from detecting the others).
 - **Live path and robot position** on the J15 Pro Ultra, updated about every 2 seconds instead of every 92.
+- **Water usage in liters**, per job and in total, estimated from the flow rate that the dock of the J15 Pro Ultra measures
+  (Statistics, MQTT and Home Assistant).
+- **Water filter countdown**: enter how many liters the filter you use for the dock's water lasts, and Consumables shows
+  what's left of it (Euclido options, off by default, J15 Pro Ultra).
 - Camera streaming at 24 fps instead of 30 fps, although you may still have mixed luck with it on this robot's board.
 
 For all robots:

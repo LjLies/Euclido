@@ -238,7 +238,8 @@ const TotalStatistics = (): React.ReactElement => {
 const SORT_ORDER = {
     "time": 1,
     "area": 2,
-    "count": 3
+    "count": 3,
+    "water": 4
 };
 
 export default TotalStatistics;

@@ -5,6 +5,7 @@ const {execFile} = require("child_process");
 
 const BEightParser = require("../../msmart/BEightParser");
 const capabilities = require("./capabilities");
+const DoNotDisturbCapability = require("../../core/capabilities/DoNotDisturbCapability");
 const dtos = require("../../msmart/dtos");
 const DummyCloudTLSManager = require("../../utils/DummyCloudTLSManager");
 const entities = require("../../entities");
@@ -12,6 +13,7 @@ const Logger = require("../../Logger");
 const MideaMapHacksProvider = require("./MideaMapHacksProvider");
 const MideaMapParser = require("./MideaMapParser");
 const MideaPersistentStore = require("./MideaPersistentStore");
+const MideaSmartModeRoomInfo = require("./MideaSmartModeRoomInfo");
 const MSmartDummycloud = require("../../msmart/MSmartDummycloud");
 const ValetudoRobot = require("../../core/ValetudoRobot");
 const stateAttrs = entities.state.attributes;
@@ -82,12 +84,18 @@ class MideaValetudoRobot extends ValetudoRobot {
         this.lastObstacleSoundTimestampByName = new Map();
         if (this.config.get("embedded") === true) {
             this.mapParser.onNewObstacle = (name) => {
-                this.playObstacleSound(name);
+                this.playObstacleSound(name).catch(err => {
+                    Logger.warn(`Could not play the sound for obstacle "${name}"`, err);
+                });
             };
         }
+        /** @type {import("./MideaWaterUsageTracker")|undefined} only on models where the dock is known to measure it */
+        this.waterUsageTracker = undefined;
         this.mapUpdateDebounceTimeout = null;
         this.activeMapUpdateCount = 0;
         this.mapUpdateStats = MideaValetudoRobot.EMPTY_MAP_UPDATE_STATS();
+
+        this.smartModeRoomInfo = new MideaSmartModeRoomInfo({robot: this});
 
         this.dummycloud = new MSmartDummycloud({
             dummyCloudTLSManager: this.dummyCloudTLSManager,
@@ -121,6 +129,9 @@ class MideaValetudoRobot extends ValetudoRobot {
                         Logger.info(`Received unknown event. Type '${type}'. Value '${value}'`);
                 }
 
+            },
+            onPartGet: (body) => {
+                return this.smartModeRoomInfo.onPartGet(body);
             }
         });
 
@@ -163,6 +174,8 @@ class MideaValetudoRobot extends ValetudoRobot {
             this.mapUpdateDebounceTimeout = null;
         }
 
+        await this.waterUsageTracker?.stop();
+
         if (this.dummycloud) {
             await this.dummycloud.shutdown();
         }
@@ -182,6 +195,8 @@ class MideaValetudoRobot extends ValetudoRobot {
             }
 
             Logger.info(`Firmware Version: ${this.getFirmwareVersion() ?? "unknown"}`);
+
+            this.waterUsageTracker?.start();
         }
     }
 
@@ -370,6 +385,9 @@ class MideaValetudoRobot extends ValetudoRobot {
         if (data.work_time !== undefined) {
             this.capabilities[capabilities.MideaCurrentStatisticsCapability.TYPE].currentStatistics.time = data.work_time * 60;
         }
+        this.waterUsageTracker?.handleJobStatistics({time: data.work_time, area: data.work_area}).catch(e => {
+            Logger.warn("Error while handling job statistics for the water usage", e);
+        });
 
         if (data.station_work_status !== undefined) {
             this.state.upsertFirstMatchingAttribute(new entities.state.attributes.DockStatusStateAttribute({
@@ -637,7 +655,37 @@ class MideaValetudoRobot extends ValetudoRobot {
         }
     }
 
-    playObstacleSound(name) {
+    /**
+     * Whether it's within the robot's Do Not Disturb time. The firmware mutes only the sounds it plays itself,
+     * by setting the volume right before each of them, so sounds played directly have to check this on their own
+     *
+     * @private
+     * @returns {Promise<boolean>}
+     */
+    async isInDndTime() {
+        if (!this.hasCapability(DoNotDisturbCapability.TYPE)) {
+            return false;
+        }
+
+        const dnd = await this.capabilities[DoNotDisturbCapability.TYPE].getDndConfiguration();
+        if (!dnd.enabled) {
+            return false;
+        }
+
+        // The robot keeps the DND times in UTC
+        const now = new Date();
+        const nowMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+        const start = dnd.start.hour * 60 + dnd.start.minute;
+        const end = dnd.end.hour * 60 + dnd.end.minute;
+
+        if (start <= end) {
+            return nowMinutes >= start && nowMinutes < end;
+        } else {
+            return nowMinutes >= start || nowMinutes < end;
+        }
+    }
+
+    async playObstacleSound(name) {
         const now = Date.now();
         if (
             now - this.lastObstacleSoundTimestamp < OBSTACLE_SOUND_MIN_INTERVAL ||
@@ -667,6 +715,23 @@ class MideaValetudoRobot extends ValetudoRobot {
 
         this.lastObstacleSoundTimestamp = now;
         this.lastObstacleSoundTimestampByName.set(name, now);
+
+        let inDndTime;
+        try {
+            inDndTime = await this.isInDndTime();
+        } catch (e) {
+            // Staying quiet is the safer mistake
+            Logger.warn(`Not playing ${file}: could not check the Do Not Disturb time`, e);
+
+            return;
+        }
+
+        if (inDndTime) {
+            Logger.info(`Not playing ${file} during Do Not Disturb`);
+
+            return;
+        }
+
         Logger.info(`Playing ${file} for a newly detected obstacle`);
 
         execFile("mp3play.sh", [file], (err) => {
@@ -1354,14 +1419,14 @@ class MideaValetudoRobot extends ValetudoRobot {
     }
 
     /**
-     * In the personalized (6) operation mode, the robot uses its own per-room settings and reports
+     * In the smart (5) and personalized (6) operation modes, the robot uses its own per-room settings and reports
      * fan and water values that don't map to any of the presets. That is expected and not worth a warning.
      *
      * @param {number|undefined} rawOperationMode
      * @returns {boolean}
      */
     isRobotManagedOperationMode(rawOperationMode) {
-        return rawOperationMode === 6;
+        return rawOperationMode === 5 || rawOperationMode === 6;
     }
 
     getManufacturer() {
@@ -1443,15 +1508,14 @@ MideaValetudoRobot.OPERATION_MODES = Object.freeze({
 });
 
 /*
-    Newer robots additionally support a mode in which the robot uses its own per-room settings stored in
+    Newer robots additionally support modes in which the robot uses its own per-room settings stored in
     /oem/slam/room_cfgXX.settings (vacuum_mop_mode, fanSpeed, cleanCount, cleanSeq, ...)
+    5 = "Smart" (called "AI butler" in some places in the app)
     6 = "Personalized" (called "Customize" in some places in the app)
-
-    There is also 5 = "Smart" (called "AI butler" in some places in the app), which asks the vendor cloud for
-    per-room parameters, so it isn't offered here
  */
 MideaValetudoRobot.EXTENDED_OPERATION_MODES = Object.freeze({
     ...MideaValetudoRobot.OPERATION_MODES,
+    [stateAttrs.PresetSelectionStateAttribute.MODE.SMART]: 5,
     [stateAttrs.PresetSelectionStateAttribute.MODE.PERSONALIZED]: 6,
 });
 

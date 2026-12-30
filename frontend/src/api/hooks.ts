@@ -38,6 +38,7 @@ import {
     fetchSpeakerVolumeState,
     fetchEmergencyLightState,
     fetchFurnitureOnMapState,
+    fetchWaterFilterState,
     fetchStateAttributes,
     fetchSystemHostInfo,
     fetchSystemRuntimeInfo,
@@ -77,6 +78,7 @@ import {
     sendSpeakerVolume,
     sendEmergencyLightLevel,
     sendFurnitureOnMapState,
+    sendWaterFilterCapacity,
     sendSplitSegmentCommand,
     sendStartMappingPass,
     sendTimerCreation,
@@ -227,6 +229,7 @@ enum QueryKey {
     SpeakerVolume = "speaker_volume",
     EmergencyLight = "emergency_light",
     FurnitureOnMap = "furniture_on_map",
+    WaterFilter = "water_filter",
     VoicePackManagement = "voice_pack",
     SystemHostInfo = "system_host_info",
     SystemRuntimeInfo = "system_runtime_info",
@@ -1164,6 +1167,15 @@ export const useFurnitureOnMapQuery = () => {
     });
 };
 
+export const useWaterFilterStateQuery = () => {
+    return useQuery( {
+        queryKey: [QueryKey.WaterFilter],
+        queryFn: fetchWaterFilterState,
+
+        staleTime: Infinity
+    });
+};
+
 export const useFurnitureOnMapMutation = () => {
     return useValetudoFetchingMutation({
         queryKey: [QueryKey.FurnitureOnMap],
@@ -1171,6 +1183,25 @@ export const useFurnitureOnMapMutation = () => {
             return sendFurnitureOnMapState(enable).then(fetchFurnitureOnMapState);
         },
         onError: useOnCommandError(Capability.FurnitureOnMapControl)
+    });
+};
+
+export const useWaterFilterMutation = () => {
+    const queryClient = useQueryClient();
+
+    return useValetudoFetchingMutation({
+        queryKey: [QueryKey.WaterFilter],
+        mutationFn: async (capacity: number) => {
+            await sendWaterFilterCapacity(capacity);
+
+            // The filter is a consumable only while it has a capacity
+            await Promise.all([QueryKey.ConsumableProperties, QueryKey.Consumables].map(key => {
+                return queryClient.invalidateQueries({queryKey: [key]});
+            }));
+
+            return fetchWaterFilterState();
+        },
+        onError: useOnCommandError(Capability.WaterFilterControl)
     });
 };
 

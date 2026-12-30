@@ -46,6 +46,7 @@ export enum Capability {
     SpeakerVolumeControl = "SpeakerVolumeControlCapability",
     EmergencyLightControl = "EmergencyLightControlCapability",
     FurnitureOnMapControl = "FurnitureOnMapControlCapability",
+    WaterFilterControl = "WaterFilterControlCapability",
     TotalStatistics = "TotalStatisticsCapability",
     VoicePackManagement = "VoicePackManagementCapability",
     WaterUsageControl = "WaterUsageControlCapability",
@@ -235,8 +236,8 @@ export interface MapSegmentCleaningSettingsProperties {
 }
 
 export type ConsumableType = "filter" | "brush" | "mop" | "detergent" | "bin" | "cleaning" ;
-export type ConsumableSubType = "none" | "all" | "main" | "secondary" | "side_left" | "side_right" | "dock" | "sensor" | "wheel";
-export type ConsumableUnit = "minutes" | "percent";
+export type ConsumableSubType = "none" | "all" | "main" | "secondary" | "side_left" | "side_right" | "dock" | "sensor" | "wheel" | "water";
+export type ConsumableUnit = "minutes" | "percent" | "liters";
 
 export interface ConsumableState {
     type: ConsumableType;
@@ -467,6 +468,10 @@ export interface EmergencyLightState {
     level: number;
 }
 
+export interface WaterFilterState {
+    capacity: number;
+}
+
 export interface VoicePackManagementStatus {
     currentLanguage: string;
     operationStatus: {
@@ -604,7 +609,7 @@ export interface UpdaterState {
     downloadPath?: string;
 }
 
-export type ValetudoDataPointType = "count" | "time" | "area"
+export type ValetudoDataPointType = "count" | "time" | "area" | "water"
 
 export interface ValetudoDataPoint {
     timestamp: string,

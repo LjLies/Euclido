@@ -53,6 +53,7 @@ module.exports = {
     TotalStatisticsCapability: require("./TotalStatisticsCapability"),
     ValetudoBasedCapability: require("./ValetudoBasedCapability"),
     VoicePackManagementCapability: require("./VoicePackManagementCapability"),
+    WaterFilterControlCapability: require("./WaterFilterControlCapability"),
     WaterUsageControlCapability: require("./WaterUsageControlCapability"),
     WifiConfigurationCapability: require("./WifiConfigurationCapability"),
     WifiScanCapability: require("./WifiScanCapability"),

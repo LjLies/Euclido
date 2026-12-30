@@ -3,7 +3,10 @@ const fs = require("node:fs");
 const LinuxDuststreamingCapability = require("../common/linuxCapabilities/LinuxDuststreamingCapability");
 const Logger = require("../../Logger");
 const MideaModernValetudoRobot = require("./MideaModernValetudoRobot");
+const MideaPersistentStore = require("./MideaPersistentStore");
 const MideaQuirkFactory = require("./MideaQuirkFactory");
+const MideaWaterFilter = require("./MideaWaterFilter");
+const MideaWaterUsageTracker = require("./MideaWaterUsageTracker");
 const MissingResourceValetudoEvent = require("../../valetudo_events/events/MissingResourceValetudoEvent");
 const QuirksCapability = require("../../core/capabilities/QuirksCapability");
 const {IMAGE_FILE_FORMAT} = require("../../utils/const");
@@ -22,6 +25,14 @@ class MideaJ15ProUltraValetudoRobot extends MideaModernValetudoRobot {
                 }
             )
         );
+
+        this.waterUsageTracker = new MideaWaterUsageTracker({
+            store: new MideaPersistentStore({config: this.config, key: "waterUsage"})
+        });
+        this.waterFilter = new MideaWaterFilter({
+            store: new MideaPersistentStore({config: this.config, key: "waterFilter"}),
+            waterUsageTracker: this.waterUsageTracker
+        });
 
         const quirkFactory = new MideaQuirkFactory({
             robot: this
@@ -48,6 +59,9 @@ class MideaJ15ProUltraValetudoRobot extends MideaModernValetudoRobot {
             capabilities.MideaCleanRouteControlCapability,
             capabilities.MideaMopDockMopDryingTimeControlCapability,
             capabilities.MideaAutoEmptyDockAutoEmptyDurationControlCapabilityV2,
+            capabilities.MideaTotalStatisticsCapability,
+            capabilities.MideaWaterFilterControlCapability,
+            capabilities.MideaConsumableMonitoringCapability,
         ].forEach(capability => {
             this.registerCapability(new capability({robot: this}));
         });
@@ -87,12 +101,14 @@ class MideaJ15ProUltraValetudoRobot extends MideaModernValetudoRobot {
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.QUIET_AUTO_EMPTY),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.CLIFF_SENSORS),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.CARPET_FIRST),
+                quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.CONTINUOUS_CLEAN),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.DEEP_CARPET_CLEANING),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.INCREASED_CARPET_AVOIDANCE),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.STAIN_CLEANING),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.MOP_DOCK_MOP_CLEANING_FREQUENCY),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.MOP_DOCK_WATER_USAGE),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.MOP_DOCK_SELF_CLEANING_FREQUENCY),
+                quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.ROOM_WISE_MOP_WASH),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.THRESHOLD_RECOGNITION),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.CURTAIN_RECOGNITION),
                 quirkFactory.getQuirk(MideaQuirkFactory.KNOWN_QUIRKS.BRIDGE_BOOST),
