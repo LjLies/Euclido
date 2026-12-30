@@ -245,6 +245,9 @@ This capability enables you to control the volume of the integrated speaker of t
 This capability provides all-time statistics such as covered area, cleanup count or total runtime.
 Depending on your robot, these might not survive a factory reset.
 
+On the Eureka J15 Pro Ultra, it shows how much water the dock has used. Euclido adds this up from the flow rate that
+the dock measures, starting when it first runs on the robot, so take it as an estimate.
+
 ## VoicePackManagementCapability
 
 This capability enables you to change and upload new voice packs to the robot.
