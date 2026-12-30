@@ -175,7 +175,8 @@ class MideaWaterUsageTracker {
     }
 
     /**
-     * Unlike the washes before and during a job, the one at its end and manual ones don't fill the robot's own tank
+     * The wash at the end of a job and manual ones don't fill the robot's own tank, so a fill means that the wash is for a job.
+     * The reverse isn't certain, as the robot was seen skipping the fill when resuming a job after recharging
      *
      * @private
      * @returns {{rawTotal: number, robotFillTotal: number}|undefined}
