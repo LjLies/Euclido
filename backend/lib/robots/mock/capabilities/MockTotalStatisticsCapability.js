@@ -13,7 +13,8 @@ class MockTotalStatisticsCapability extends TotalStatisticsCapability {
         this.totalStatistics = {
             time: count * 24 * 60,
             area: count * 63 * 10000,
-            count: count
+            count: count,
+            water: count * 1300
         };
     }
 
@@ -33,6 +34,10 @@ class MockTotalStatisticsCapability extends TotalStatisticsCapability {
             new ValetudoDataPoint({
                 type: ValetudoDataPoint.TYPES.COUNT,
                 value: this.totalStatistics.count
+            }),
+            new ValetudoDataPoint({
+                type: ValetudoDataPoint.TYPES.WATER,
+                value: this.totalStatistics.water
             })
         ];
     }
@@ -42,7 +47,8 @@ class MockTotalStatisticsCapability extends TotalStatisticsCapability {
             availableStatistics: [
                 ValetudoDataPoint.TYPES.TIME,
                 ValetudoDataPoint.TYPES.AREA,
-                ValetudoDataPoint.TYPES.COUNT
+                ValetudoDataPoint.TYPES.COUNT,
+                ValetudoDataPoint.TYPES.WATER
             ]
         };
     }

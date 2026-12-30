@@ -14,7 +14,8 @@ class MockCurrentStatisticsCapability extends CurrentStatisticsCapability {
 
         this.currentStatistics = {
             time: 24*60,
-            area: 63*10000
+            area: 63*10000,
+            water: 1300
         };
     }
 
@@ -30,6 +31,10 @@ class MockCurrentStatisticsCapability extends CurrentStatisticsCapability {
             new ValetudoDataPoint({
                 type: ValetudoDataPoint.TYPES.AREA,
                 value: this.currentStatistics.area
+            }),
+            new ValetudoDataPoint({
+                type: ValetudoDataPoint.TYPES.WATER,
+                value: this.currentStatistics.water
             })
         ];
     }
@@ -38,7 +43,8 @@ class MockCurrentStatisticsCapability extends CurrentStatisticsCapability {
         return {
             availableStatistics: [
                 ValetudoDataPoint.TYPES.TIME,
-                ValetudoDataPoint.TYPES.AREA
+                ValetudoDataPoint.TYPES.AREA,
+                ValetudoDataPoint.TYPES.WATER
             ]
         };
     }

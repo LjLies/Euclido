@@ -603,7 +603,7 @@ export interface UpdaterState {
     downloadPath?: string;
 }
 
-export type ValetudoDataPointType = "count" | "time" | "area"
+export type ValetudoDataPointType = "count" | "time" | "area" | "water"
 
 export interface ValetudoDataPoint {
     timestamp: string,
