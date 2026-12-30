@@ -296,7 +296,7 @@ Home Assistant components controlled by this property:
 | What | Reason |
 |------|--------|
 | Properties | Consumables depend on the robot model. |
-| Property datatype and units | Some robots send consumables as remaining time, others send them as endurance percent remaining. |
+| Property datatype and units | Some robots send consumables as remaining time, others send them as endurance percent remaining. Water filters are sent as liters remaining. |
 {% endalert %}
 
 ##### Consumable (minutes) (`<CONSUMABLE-MINUTES>`)

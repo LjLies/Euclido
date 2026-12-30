@@ -145,6 +145,7 @@ const consumableSubtypeMapping: Record<ConsumableSubType, string> = {
     "dock": "Dock",
     "sensor": "Sensor",
     "wheel": "Wheel",
+    "water": "Water",
 };
 
 export const getConsumableName = (type: ConsumableType, subType?: ConsumableSubType): string => {

@@ -184,6 +184,22 @@ class HassController {
             {qos: MqttCommonAttributes.QOS.AT_LEAST_ONCE, retain: true}
         );
     }
+
+    /**
+     * Remove component's autoconf. This method is used by components internally, it shouldn't be called
+     * externally.
+     *
+     * @package
+     * @param {import("./components/HassComponent")} component
+     * @return {Promise<void>}
+     */
+    async removeAutoconf(component) {
+        await this.controller.publishHass(
+            component.getAutoconfTopic(),
+            "", // Home Assistant removes an entity when its discovery payload is empty
+            {qos: MqttCommonAttributes.QOS.AT_LEAST_ONCE, retain: true}
+        );
+    }
 }
 
 module.exports = HassController;

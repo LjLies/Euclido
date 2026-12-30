@@ -153,6 +153,16 @@ class HassComponent {
     }
 
     /**
+     * Make Home Assistant forget about this component. Only call this while it is not configured.
+     *
+     * @public
+     * @return {Promise<void>}
+     */
+    async removeAutoconf() {
+        await this.hass.removeAutoconf(this);
+    }
+
+    /**
      * Ask the MQTT controller to refresh the topics for this component.
      *
      * @public
