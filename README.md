@@ -17,15 +17,18 @@ For Eureka (Midea) J15 robots:
 - **Curtains and thresholds** as map annotations, so the robot knows where it can pass.
 - A **Curtain Recognition** switch next to the existing Threshold Recognition one (its effect on the J15 Pro Ultra is still unknown).
 - **Obstacle names** for all the object types the robot can report, and **obstacle sounds**: an MP3 of your choice
-  played when a new obstacle is detected (see `docs/pages/usage/obstacle-sounds.md`).
+  played when a new obstacle is detected, but not during Do Not Disturb (see `docs/pages/usage/obstacle-sounds.md`).
 - **Recognized furniture and doors** (beds, sofas, tables, doors) no longer show up as obstacles: they are logged,
   and only drawn on the map if you turn that on (Euclido options). A quirk turns their recognition on and off.
 - **Emergency light**: the robot's camera light turns on when its dock loses power (Euclido options, off by default).
 - Separate **Avoid** and **Cross** carpet modes, where "Avoid" can make use of "Increased carpet avoidance" (based on AI with the RGB camera rather than just the carpet sensor).
 - A manual trigger for the **dock self-cleaning**
+- **Start resumes an interrupted job** where possible, for example after a long pause or an error, instead of beginning a new one.
+- A **Continuous Clean** quirk: a job interrupted to recharge continues as soon as the battery has enough for the
+  remaining area, instead of at 60%.
 - **Mop washing every 7 or 12 m²**, besides the usual 5, 10, 15, 20 and 25 (Mop Cleaning Frequency).
-- fixes for collision-avoidant navigation, the operation mode shown after choosing a preset, and **automatic detection of floor materials**
-  (setting one room no longer stops the robot from detecting the others).
+- fixes for collision-avoidant navigation, the operation mode shown after choosing a preset, the direction the robot faces on the map,
+  and **automatic detection of floor materials** (setting one room no longer stops the robot from detecting the others).
 - **Live path and robot position** on the J15 Pro Ultra, updated about every 2 seconds instead of every 92.
 - **Water usage in liters**, per job and in total, estimated from the flow rate that the dock of the J15 Pro Ultra measures
   (Statistics, MQTT and Home Assistant).
