@@ -10,28 +10,30 @@ Euclido couldn't exist without Valetudo, nor without [Dennis Giese](https://dont
 ## What Euclido adds
 
 For Eureka (Midea) J15 robots:
+- **Respecting segment cleaning order**: these robot would normally ignore the order you clicked rooms to clean, but now they will heed it.
 - **Personalized mode and room settings**: passes, mode, fan speed, water usage and route for each room,
-  plus a cleaning order that applies to every cleanup of several rooms (Room Settings in the menu).
-- **Smart mode** without the vendor cloud: it uses the same room settings, always mops, and picks the room order itself.
-  With the **Mop Wash After Every Room** quirk, the robot washes its mop pads after each room.
-- **Curtains and thresholds** as map annotations, so the robot knows where it can pass.
-- A **Curtain Recognition** switch next to the existing Threshold Recognition one (its effect on the J15 Pro Ultra is still unknown).
+  plus a cleaning order that applies to every full cleanup (see Room Settings in the menu).
+- **Smart mode** without the vendor cloud: it uses the same room settings, always mops, and picks what it considers to be the "best" room order.
+  With the **Mop Wash After Every Room** quirk, the robot washes its mop pads after each room, and for now this is the only really meaningful difference compared to Personalized mode (but I plan to make it into more of a real cloudless "smart mode", by having floor type etc influence its behavior).
+- **Curtains and thresholds** as map annotations, so the robot knows where it can pass, and a **Curtain Recognition** switch next to the existing Threshold Recognition one (the effects on the J15 Pro Ultra is still unclear, and it will probably only go under some curtains and not others based on my experience).
 - **Obstacle names** for all the object types the robot can report, and **obstacle sounds**: an MP3 of your choice
-  played when a new obstacle is detected (see `docs/pages/usage/obstacle-sounds.md`).
-- **Recognized furniture and doors** (beds, sofas, tables, doors) no longer show up as obstacles: they are logged,
-  and only drawn on the map if you turn that on (Euclido options). A quirk turns their recognition on and off.
-- **Emergency light**: the robot's camera light turns on when its dock loses power (Euclido options, off by default).
+  played when a new obstacle is detected, silenced in DND mode (see `docs/pages/usage/obstacle-sounds.md`).
+- **Recognized furniture and doors** (beds, sofas, tables, doors) can either be shown as obstacles or just logged (in the Euclido options). A quirk turns their recognition on and off, but I recommend keeping it on as they may be used for Smart mode in the future.
 - Separate **Avoid** and **Cross** carpet modes, where "Avoid" can make use of "Increased carpet avoidance" (based on AI with the RGB camera rather than just the carpet sensor).
 - A manual trigger for the **dock self-cleaning**
-- **Mop washing every 7 or 12 m²**, besides the usual 5, 10, 15, 20 and 25 (Mop Cleaning Frequency).
-- fixes for collision-avoidant navigation, the operation mode shown after choosing a preset, and **automatic detection of floor materials**
-  (setting one room no longer stops the robot from detecting the others).
+- **Mop washing every 7 or 12 m²**, besides the usual 5, 10, 15, 20 and 25 (Mop Cleaning Frequency), where 12 m² matches what the OEM app offers.
+- **Automatic detection of floor materials** that won't interfere with manual setting of them.
+- A **Continuous Clean** quirk: this is available in the OEM app but couldn't be toggled here previously, and it lets you choose between resuming cleaning at a computed battery percentage that will let the robot finish the job (with a minimum threshold of 30%, or at 60% regardless of job specifics.
+- **Water usage in liters**, per job and in total, estimated from the flow rate that the dock of the J15 measures
+  (Statistics, MQTT and Home Assistant), and **water filter countdown**: enter how many liters the limescale filter you use for the dock's water lasts, and Consumables will show what's left of it (Euclido options, off by default, J15 Pro Ultra).
+ - **Emergency light**: the robot's camera light turns on when its dock loses power (Euclido options, off by default).
+ 
+Fixes:
 - **Live path and robot position** on the J15 Pro Ultra, updated about every 2 seconds instead of every 92.
-- **Water usage in liters**, per job and in total, estimated from the flow rate that the dock of the J15 Pro Ultra measures
-  (Statistics, MQTT and Home Assistant).
-- **Water filter countdown**: enter how many liters the filter you use for the dock's water lasts, and Consumables shows
-  what's left of it (Euclido options, off by default, J15 Pro Ultra).
-- Camera streaming at 24 fps instead of 30 fps, although you may still have mixed luck with it on this robot's board.
+- **Collision-avoidant navigation** switch flipped, it did the opposite of what one would think.
+- **Start resumes an interrupted job** where possible, for example after a long pause or an error, instead of beginning a new one.
+- Camera streaming at a more manageable 24 fps instead of 30 fps, although you may still have mixed luck with it on this robot's board.
+- A fix for the map editor, where dragging one line or zone over another could annoyingly have the latter "hijack" the motion.
 
 For all robots:
 - A **geometric web interface** after the Euclido logo: thin lines, flat ink-on-paper surfaces in light and dark mode, sentence case, and Statistics badges drawn as medallions that gain a side with every achievement tier.
@@ -42,7 +44,6 @@ For all robots:
   from the map, so they no longer shrink its default zoom.
 - On phones, the collapsed controls show the robot's state, mode, fan speed and water usage.
 - The theme follows the system's light or dark setting.
-- A fix for the map editor, where dragging one line or zone over another could move that one instead.
 - Updates from Euclido's own releases, or from its nightly builds.
 
 ## How it works
