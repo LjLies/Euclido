@@ -1,0 +1,13 @@
+{
+  "timestamp": "2027-01-02T09:20:38.576Z",
+  "version": "78f8feb1d38e308cd2bdb43725170738483bd834",
+  "sha256sums": {
+    "valetudo-armv7": "c4e9d16831bcc7357aa80532fa6738f931d892977f73cd4e5e87990ee6cbc4e0",
+    "valetudo-armv7-lowmem": "d1db02758fab392bf9af5ba74e5a639060b70c37fd3089d110316f3a4722f238",
+    "valetudo-aarch64": "07691a7300149522ecb13398a091d7df8ce72cdbba4f3a5d6f36a9d7ec748196",
+    "valetudo-armv7.upx": "307aa6ddd5688e0eb305f03bb23773d3e3b9620dc836b45516394e5437dc9ec0",
+    "valetudo-armv7-lowmem.upx": "cdd77c5cb02e245fefde991bb7f508b612447dc59f444dc7d101925321b33a93",
+    "valetudo-aarch64.upx": "0c8fe53c4971cf0708be2512268aede44997a95dfd6f6a7e1abfed3fe07a177b"
+  },
+  "changelog": "## Euclido nightly (2027-01-02T09:20:38.388Z)\n"
+}
